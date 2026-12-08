@@ -272,7 +272,7 @@ export function login(email: string, password: string) {
   });
 }
 
-export type StaffRole = 'agent_controle' | 'admin';
+export type StaffRole = 'agent_controle' | 'admin' | 'autorite' | 'chercheur';
 
 export type StaffUser = {
   id: string;

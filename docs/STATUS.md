@@ -75,7 +75,8 @@ Légende : ⬜ todo · 🔄 en cours · ✅ done · ⛔ bloqué
 - _(ADR-001…008 acceptés ; ADR-009 proposé : suivi temps réel, triangulation GSM/GPS écartée ; ingestion `source=balise` livrée avec données fictives ; ADR-010 accepté : fonds de carte sans clé)_
 - ~~Commandes~~ : ADR-014 accepté (client → pêcheur, prix facultatif, double validation, sans paiement)
 - Règles « Proposé » restantes (prix obligatoire, rentabilité, seuils AIS, espèces profil) à valider
-- Comptes de démonstration en ligne, imagerie satellitaire sans clé, accès Skylight et station AIS : décisions du porteur
+- Comptes de démonstration en ligne : mots de passe sortis du code le 2026-12-08 (non commité) ; remise en production par Christian avec `scripts/remise_mots_de_passe_demo.py` (`docs/acces-connexion-besoins.md`) · imagerie satellitaire sans clé, accès Skylight et station AIS : décisions du porteur
+- Décidé le 2026-12-08 : comptes autorité et chercheur créés par l'administrateur (présent en code, non mis en ligne)
 - Global Fishing Watch (ADR-011) : activation locale et production via `GFW_ENABLED` / `GFW_API_TOKEN` (env seulement) ; accord éditeur reste à la charge du porteur
 - ADR-013 (base de test dédiée) : Proposé, à valider
 - ~~Lot 8~~ : ADR-015 accepté (admin seul ; désactivation masque l'historique)

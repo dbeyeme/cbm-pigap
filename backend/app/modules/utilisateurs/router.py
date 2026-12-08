@@ -1,4 +1,4 @@
-"""Routes CRUD staff — agents de contrôle & administrateurs."""
+"""Routes CRUD des comptes gérés par l'administrateur : agents, admins, autorités, chercheurs."""
 
 from typing import Annotated
 from uuid import UUID
@@ -33,7 +33,7 @@ async def create_utilisateur(
 async def list_utilisateurs(
     db: DbSession,
     _: AdminOnly,
-    role: str | None = Query(None, description="agent_controle | admin"),
+    role: str | None = Query(None, description="agent_controle | admin | autorite | chercheur"),
     q: str | None = Query(None, description="Recherche nom / email / téléphone"),
 ) -> list[StaffRead]:
     users = await service.list_staff(db, role=role, q=q)

@@ -362,8 +362,8 @@ export default function LandingPage({
           </label>
           {SHOW_DEMO_ACCOUNTS ? (
             <p className="hint" style={{ fontSize: 12, opacity: 0.75, marginTop: -4 }}>
-              Démo : admin@example.com / AdminPass123! · agent@example.com / AgentPass123! ·
-              autorite@example.com / AutoritePass123!
+              Démo : admin@example.com · agent@example.com · autorite@example.com (mots de passe
+              remis par l'équipe projet)
             </p>
           ) : null}
           {error ? <p className="error">{error}</p> : null}

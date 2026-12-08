@@ -1,4 +1,8 @@
-"""Schémas CRUD staff (agents de contrôle & administrateurs)."""
+"""Schémas CRUD des comptes gérés par l'administrateur.
+
+Agents de contrôle, administrateurs, autorités et chercheurs (décision du porteur
+du 2026-12-08 : les comptes autorité et chercheur sont créés par l'administrateur).
+"""
 
 from __future__ import annotations
 
@@ -11,7 +15,7 @@ from pydantic import BaseModel, EmailStr, Field, model_validator
 from app.db.enums import RoleUtilisateur
 from app.schemas.common import OrmModel
 
-StaffRole = Literal["agent_controle", "admin"]
+StaffRole = Literal["agent_controle", "admin", "autorite", "chercheur"]
 
 
 class StaffCreate(BaseModel):

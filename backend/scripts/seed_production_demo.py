@@ -12,6 +12,9 @@ Crée :
 Usage :
   cd backend && python scripts/seed_production_demo.py --reset
   # Sans --reset : met à jour le jeu des 5 bateaux, ne supprime pas le surplus.
+
+Mots de passe : lus dans DEMO_ADMIN_PASSWORD, DEMO_AGENT_PASSWORD,
+DEMO_AUTORITE_PASSWORD et DEMO_PECHEUR_PASSWORD (voir scripts/demo_identifiants.py).
 """
 
 from __future__ import annotations
@@ -24,8 +27,6 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from sqlalchemy import delete, or_, select
 
 from app.core.security import hash_password
 from app.db.enums import (
@@ -55,6 +56,8 @@ from app.modules.geolocalisation.geo import point_to_wkt
 from app.modules.redevances.service import appliquer_taxe
 from app.modules.zones.geo import polygon_to_wkt
 from app.schemas.common import PointGeoJSON, PolygonGeoJSON
+from scripts.demo_identifiants import mot_de_passe_demo
+from sqlalchemy import delete, or_, select
 
 logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 
@@ -112,21 +115,22 @@ DEMO_PECHEURS = [
     ),
 ]
 
+# (email, nom, rôle, téléphone, profil de mot de passe dans demo_identifiants)
 STAFF = [
-    ("admin@example.com", "Admin Démo", RoleUtilisateur.admin, "+24106000000", "AdminPass123!"),
+    ("admin@example.com", "Admin Démo", RoleUtilisateur.admin, "+24106000000", "admin"),
     (
         "agent@example.com",
         "Agent Démo",
         RoleUtilisateur.agent_controle,
         "+24106000001",
-        "AgentPass123!",
+        "agent",
     ),
     (
         "autorite@example.com",
         "Autorité Démo",
         RoleUtilisateur.autorite,
         "+24106000002",
-        "AutoritePass123!",
+        "autorite",
     ),
 ]
 
@@ -237,7 +241,8 @@ def _keep_licences() -> set[str]:
 
 
 async def ensure_staff(session) -> None:
-    for email, nom, role, phone, pwd in STAFF:
+    for email, nom, role, phone, profil in STAFF:
+        pwd = mot_de_passe_demo(profil)
         existing = (
             await session.execute(select(Utilisateur).where(Utilisateur.email == email))
         ).scalar_one_or_none()
@@ -290,7 +295,7 @@ async def ensure_pecheurs(session, org: Organisation) -> list[Embarcation]:
                 role=RoleUtilisateur.pecheur,
                 email=email,
                 telephone=None,
-                mot_de_passe_hash=hash_password("PecheurPass1!"),
+                mot_de_passe_hash=hash_password(mot_de_passe_demo("pecheur")),
                 organisation_id=org_id,
             )
             pecheur = Pecheur(
@@ -313,7 +318,7 @@ async def ensure_pecheurs(session, org: Organisation) -> list[Embarcation]:
                     user.role = RoleUtilisateur.pecheur
                     user.nom = f"{prenom} {nom}"
                     user.email = email
-                    user.mot_de_passe_hash = hash_password("PecheurPass1!")
+                    user.mot_de_passe_hash = hash_password(mot_de_passe_demo("pecheur"))
             await session.flush()
             print(f"  pêcheur OK : {licence}")
 

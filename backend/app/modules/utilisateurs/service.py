@@ -1,4 +1,4 @@
-"""Service CRUD utilisateurs staff (agent_controle, admin)."""
+"""Service CRUD des comptes gérés par l'administrateur (agent, admin, autorité, chercheur)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,14 @@ from app.db.enums import RoleUtilisateur
 from app.db.models import Utilisateur
 from app.modules.utilisateurs.schemas import StaffCreate, StaffUpdate
 
-STAFF_ROLES = frozenset({RoleUtilisateur.agent_controle, RoleUtilisateur.admin})
+STAFF_ROLES = frozenset(
+    {
+        RoleUtilisateur.agent_controle,
+        RoleUtilisateur.admin,
+        RoleUtilisateur.autorite,
+        RoleUtilisateur.chercheur,
+    }
+)
 
 
 def _to_role(value: str) -> RoleUtilisateur:
@@ -22,7 +29,9 @@ def _to_role(value: str) -> RoleUtilisateur:
     except ValueError as exc:
         raise bad_request("Rôle staff invalide", "INVALID_ROLE") from exc
     if role not in STAFF_ROLES:
-        raise bad_request("Seuls agent_controle et admin sont gérés ici", "INVALID_ROLE")
+        raise bad_request(
+            "Seuls agent_controle, admin, autorite et chercheur sont gérés ici", "INVALID_ROLE"
+        )
     return role
 
 

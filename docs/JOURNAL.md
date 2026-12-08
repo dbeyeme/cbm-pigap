@@ -2050,3 +2050,30 @@ Chaque module terminé = une entrée. Langage clair pour le porteur de projet.
 - `simulate_live_fleet.py` peut encore être lancé à la main ; il n'ajoute plus de bateaux s'il n'y en a que 5
 - Lots 7 et 8 toujours reportés
 
+---
+
+## [2026-12-08] Accès de connexion : mots de passe de démonstration hors du code, comptes autorité et chercheur
+
+**Ce qui a été construit :**
+- `backend/scripts/demo_identifiants.py` : mots de passe de démonstration lus dans `DEMO_ADMIN_PASSWORD`, `DEMO_AGENT_PASSWORD`, `DEMO_AUTORITE_PASSWORD`, `DEMO_PECHEUR_PASSWORD` ; arrêt en production si absents ; tirage au hasard ailleurs
+- `backend/scripts/remise_mots_de_passe_demo.py` : remise des 8 mots de passe et fermeture des sessions mobiles, contrôle seul par défaut, sans réensemencement
+- Graines, aide de connexion du portail et application mobile : plus aucun mot de passe écrit en dur
+- Route `/utilisateurs` et écran Équipe : création des comptes autorité et chercheur par l'administrateur
+
+**Pourquoi (lien avec le cahier des charges / ce document) :**
+- Le dépôt est public : les mots de passe des comptes de démonstration présents en production y étaient lisibles (point déjà relevé dans ce journal)
+- Décision du porteur du 2026-12-08 : « les comptes autorité et chercheur se créent par l'administrateur »
+
+**Technologies / principes utilisés :**
+- Échec fermé : tous les mots de passe lus avant la première écriture ; révocation des jetons de renouvellement
+- Rôles contrôlés côté serveur (administrateur seul ; rôle organisation refusé)
+
+**Tests réalisés :**
+- `test_demo_identifiants.py` (nouveau), `test_utilisateurs_staff.py` (4 cas ajoutés), `test_security_redblue.py` : 35 passés ; suite complète : 339 passés
+- Portail : `tsc`, lint, construction sans ancien mot de passe dans le paquet ; application : `tsc`, `jest` 124 passés
+
+**Points ouverts / dette technique :**
+- Changer les mots de passe en production (Christian) : seule cette rotation protège, l'historique git garde les anciens
+- Commit et mise en ligne du serveur et du portail sur demande ; nouvelle APK de démonstration
+- Changement de mot de passe non imposé à la première connexion
+
