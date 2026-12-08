@@ -17,7 +17,7 @@ export const API_URL = sansBarreFinale(process.env.EXPO_PUBLIC_API_URL ?? 'http:
  * par défaut reprend celle du serveur (`public_web_url`).
  */
 export const PORTAIL_URL = sansBarreFinale(
-  process.env.EXPO_PUBLIC_PORTAIL_URL ?? 'https://cbm-pigap-web.vercel.app',
+  process.env.EXPO_PUBLIC_PORTAIL_URL ?? 'https://cbmpigap.vercel.app',
 );
 
 /**

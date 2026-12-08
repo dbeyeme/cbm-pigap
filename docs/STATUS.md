@@ -11,11 +11,11 @@
 | **Module courant** | M7 — Alertes intelligentes |
 | **Statut module** | ✅ done |
 | **Branche active** | `chore/lot11-mise-en-ligne-apk` (PR) · lot 11 fusionné dans `main` (PR #1, `b23e63d`) |
-| **Dernière mise à jour** | 2026-11-27 |
+| **Dernière mise à jour** | 2026-12-08 |
 | **Prochain jalon** | Validation des seuils ADR-016 → Phase 3 terrain |
 | **Bloqueurs** | Aucun |
-| **Chantier en cours** | Lot 11 en production (serveur, portail) et dans l'APK 0.3.0 ; règles ADR-016 « Proposé ». |
-| **Note récente** | 2026-11-27 : PR #1 fusionnée ; serveur (migration des sorties) et portail mis en ligne ; APK 0.3.0 publiée |
+| **Chantier en cours** | Portail sur le nouveau lien Vercel `cbmpigap` (`docs/mise-en-ligne-portail-cbmpigap.md`) : serveur basculé, `cbm-pigap-web` supprimé, APK 0.3.1 publiée (`v0.3.1-mobile`), accueil du portail à remettre en ligne ; règles ADR-016 « Proposé ». |
+| **Note récente** | 2026-12-08 : portail en ligne sur `https://cbmpigap.vercel.app`, serveur basculé sur cette origine, ancien projet Vercel supprimé ; APK 0.3.1 (code 7) publiée en version `v0.3.1-mobile` avec la nouvelle adresse du portail dans le QR ; remise en ligne de l'accueil (0.3.1) à faire par Christian |
 | **Dernière validation humaine** | Phase 1 validée + M1 livré |
 
 ## Tableau des modules (Phase 2)
@@ -81,6 +81,7 @@ Légende : ⬜ todo · 🔄 en cours · ✅ done · ⛔ bloqué
 - ~~Lot 8~~ : ADR-015 accepté (admin seul ; désactivation masque l'historique)
 - Lot 9 (alertes) : liste des états de traitement, à décider (questions posées le 2026-11-25)
 - Lot 10, un appareil, un seul compte pêcheur (ADR-012) : règle R1 décidée le 2026-11-25 ; règles R2 à R6 « Proposé » ; mise en service après fixation de la clé de signature de l'application
+- Nouveau lien du portail (2026-12-08) : serveur basculé, `cbm-pigap-web` supprimé et application Android 0.3.1 publiée pour l'adresse du QR (accueil du portail à remettre en ligne) ; cartes professionnelles émises par la 0.3.0 à réimprimer
 - Lot 11 (ADR-016) : sorties, lieu de pêche, zones favorables : en production le 2026-11-27 et dans l'APK 0.3.0 ; seuils « Proposé » à valider (Christian, expert halieutique, DGPA)
 - Décidé le 2026-11-24 : commandes sans paiement en ligne (réservation gratuite indiquant le montant prévu), page de profil visible des comptes connectés et ouvrable au public par l'acteur, bannières du portail conservées · restent « Proposé » : informations d'inscription à ajouter, espèces du profil tirées des captures
 

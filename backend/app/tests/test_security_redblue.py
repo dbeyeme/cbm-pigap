@@ -23,7 +23,7 @@ def test_production_refuse_jwt_secret_defaut() -> None:
         assert_production_security(
             "production",
             "change-me-in-production-use-openssl-rand-hex-32",
-            "https://cbm-pigap-web.vercel.app",
+            "https://cbmpigap.vercel.app",
         )
 
 
@@ -36,7 +36,7 @@ def test_production_accepte_config_stricte() -> None:
     assert_production_security(
         "production",
         "secret-fort-assez-long-pour-prod",
-        "https://cbm-pigap-web.vercel.app",
+        "https://cbmpigap.vercel.app",
     )
 
 
@@ -50,7 +50,7 @@ def test_developpement_tolere_defauts() -> None:
 
 def test_production_refuse_jwt_trop_court() -> None:
     with pytest.raises(RuntimeError, match="trop court"):
-        assert_production_security("production", "trop-court", "https://cbm-pigap-web.vercel.app")
+        assert_production_security("production", "trop-court", "https://cbmpigap.vercel.app")
 
 
 def test_live_payment_refuse_sans_secret() -> None:
