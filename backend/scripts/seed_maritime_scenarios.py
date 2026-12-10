@@ -55,7 +55,9 @@ def _step_minutes(prev: tuple[float, float] | None, curr: tuple[float, float]) -
     return max(_MIN_STEP_MIN, int(round(dist / _KM_PER_MIN)))
 
 
-async def _add_path(session, *, boat_id, scenario: str, base: datetime) -> list[tuple[float, float]]:
+async def _add_path(
+    session, *, boat_id, scenario: str, base: datetime
+) -> list[tuple[float, float]]:
     path = DEMO_ROUTES[scenario]
     elapsed = 0
     prev: tuple[float, float] | None = None
@@ -131,7 +133,8 @@ async def main() -> None:
                 base=day + timedelta(hours=hours),
             )
             meta = DEMO_ROUTE_META.get(scenario, {})
-            print(f"• {boat.nom} ({boat.immatriculation}) « {meta.get('label', scenario)} » +{hours}h")
+            libelle = meta.get("label", scenario)
+            print(f"• {boat.nom} ({boat.immatriculation}) « {libelle} » +{hours}h")
             if path:
                 live_tip[boat.id] = (boat, path[-1], idx)
             n_trips += 1

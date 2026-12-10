@@ -23,7 +23,8 @@ from app.modules.ais_gabon import service
 
 async def main() -> None:
     print("Collecte AIS ZEE Gabon…")
-    print(f"  AISSTREAM_API_KEY: {'oui' if settings.aisstream_api_key else 'NON — flux souvent vide'}")
+    cle_chargee = "oui" if settings.aisstream_api_key else "NON — flux souvent vide"
+    print(f"  AISSTREAM_API_KEY: {cle_chargee}")
     out = await service.refresh_ais_cache(force=True)
     real = [v for v in out.vessels if not v.demo]
     print(f"Source: {out.source}")

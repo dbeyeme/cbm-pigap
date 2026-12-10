@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 
 from app.core.deps import DbSession, require_role
 from app.db.enums import RoleUtilisateur
@@ -88,14 +88,27 @@ async def create_pecheur(
 
 @router.get("/pecheurs", response_model=list[PecheurRead])
 async def list_or_search_pecheurs(
+    response: Response,
     db: DbSession,
     _: AgentOrAdmin,
     q: Annotated[str | None, Query(description="Nom, prénom ou numéro de licence")] = None,
+    limit: Annotated[
+        int | None,
+        Query(ge=1, le=1000, description="Taille de page (200 par défaut, 50 en recherche)"),
+    ] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[PecheurRead]:
+    """Registre trié par nom. Le total avant pagination est renvoyé dans l'en-tête
+    `X-Total-Count`, comme pour les alertes ; le corps reste une liste."""
     if q:
-        items = await service.search_pecheurs(db, q)
+        items, total = await service.search_pecheurs(
+            db, q, limit=limit or service.LIMITE_RECHERCHE_DEFAUT, offset=offset
+        )
     else:
-        items = await service.list_pecheurs(db)
+        items, total = await service.list_pecheurs(
+            db, limit=limit or service.LIMITE_LISTE_DEFAUT, offset=offset
+        )
+    response.headers["X-Total-Count"] = str(total)
     return [PecheurRead.model_validate(p) for p in items]
 
 

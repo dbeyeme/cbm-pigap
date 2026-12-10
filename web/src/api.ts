@@ -429,6 +429,29 @@ export function listPecheurs(token: string, q?: string) {
   return request<Pecheur[]>(`/api/v1/pecheurs${qs ? `?${qs}` : ''}`, token);
 }
 
+export type PagePecheurs = { items: Pecheur[]; total: number };
+
+/** Page du registre ; le total vient de l'en-tête `X-Total-Count`. */
+export async function listPecheursPage(
+  token: string,
+  options: { q?: string; limite?: number; decalage?: number } = {},
+): Promise<PagePecheurs> {
+  const params = new URLSearchParams();
+  if (options.q?.trim()) params.set('q', options.q.trim());
+  if (options.limite) params.set('limit', String(options.limite));
+  if (options.decalage) params.set('offset', String(options.decalage));
+  const qs = params.toString();
+  const res = await fetch(`${API}/api/v1/pecheurs${qs ? `?${qs}` : ''}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(parseApiError(await res.text()));
+  }
+  const items = (await res.json()) as Pecheur[];
+  const total = Number(res.headers.get('X-Total-Count'));
+  return { items, total: Number.isFinite(total) && total > 0 ? total : items.length };
+}
+
 export function createPecheur(token: string, data: PecheurCreate) {
   return request<Pecheur>('/api/v1/pecheurs', token, {
     method: 'POST',

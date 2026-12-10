@@ -556,7 +556,8 @@ async def seed_quota_et_alertes(session, boats: list[Embarcation]) -> None:
     n_al = 0
     if zone_interdit is not None:
         for month, day, hour in ((7, 12, 14), (8, 3, 9), (8, 21, 16)):
-            when = datetime(now.year if month <= now.month else now.year - 1, month, day, hour, tzinfo=UTC)
+            annee = now.year if month <= now.month else now.year - 1
+            when = datetime(annee, month, day, hour, tzinfo=UTC)
             session.add(
                 Alerte(
                     type=TypeAlerte.zone_interdite,

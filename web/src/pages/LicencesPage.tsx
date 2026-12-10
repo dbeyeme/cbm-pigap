@@ -12,7 +12,7 @@ import {
   getProfilPecheur,
   LicenceDossier,
   listEmbarcations,
-  listPecheurs,
+  listPecheursPage,
   NATIONALITES,
   Pecheur,
   type ProfilConnecte,
@@ -83,6 +83,9 @@ export default function LicencesPage({
   const [q, setQ] = useState(initialQuery);
   const [pecheurs, setPecheurs] = useState<Pecheur[]>([]);
   const [pageListe, setPageListe] = useState(0);
+  const [totalRegistre, setTotalRegistre] = useState(0);
+  const [requete, setRequete] = useState<string | undefined>(undefined);
+  const [suiteEnCours, setSuiteEnCours] = useState(false);
   const [selected, setSelected] = useState<Pecheur | null>(null);
   const [onglet, setOnglet] = useState<Onglet>('synthese');
   const [docBusy, setDocBusy] = useState<string | null>(null);
@@ -108,8 +111,10 @@ export default function LicencesPage({
 
   const refreshList = useCallback(
     async (query?: string) => {
-      const list = await listPecheurs(token, query);
-      setPecheurs(list);
+      const page = await listPecheursPage(token, { q: query });
+      setPecheurs(page.items);
+      setTotalRegistre(page.total);
+      setRequete(query);
       setPageListe(0);
       setListeChargee(true);
     },
@@ -157,6 +162,23 @@ export default function LicencesPage({
   function changerOnglet(o: Onglet) {
     setOnglet(o);
     if (o === 'profil' && selected && !profil && profilEtat !== 'chargement') void chargerProfil(selected);
+  }
+
+  async function chargerSuite() {
+    setSuiteEnCours(true);
+    onError(null);
+    try {
+      const page = await listPecheursPage(token, { q: requete, decalage: pecheurs.length });
+      setPecheurs((deja) => {
+        const connus = new Set(deja.map((p) => p.id));
+        return [...deja, ...page.items.filter((p) => !connus.has(p.id))];
+      });
+      setTotalRegistre(page.total);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Chargement impossible');
+    } finally {
+      setSuiteEnCours(false);
+    }
   }
 
   async function onSearch(e: FormEvent) {
@@ -336,9 +358,21 @@ export default function LicencesPage({
             </table>
             <div className="pagination">
               <span>
-                {pluriel(pecheurs.length, 'pêcheur')}
+                {pluriel(Math.max(totalRegistre, pecheurs.length), 'pêcheur')}
                 {nbPages > 1 ? ` · page ${pageListe + 1} sur ${nbPages}` : ''}
+                {totalRegistre > pecheurs.length ? ` · ${pecheurs.length} affichés` : ''}
               </span>
+              {totalRegistre > pecheurs.length ? (
+                <button
+                  type="button"
+                  className="ghost compact"
+                  disabled={suiteEnCours}
+                  onClick={() => void chargerSuite()}
+                  title="Le registre est chargé par tranches ; affinez la recherche pour cibler un pêcheur."
+                >
+                  <IconPlus size={14} /> Afficher les suivants
+                </button>
+              ) : null}
               {nbPages > 1 ? (
                 <span className="pagination-actions">
                   <button type="button" className="ghost compact" disabled={pageListe === 0} onClick={() => setPageListe((n) => n - 1)}>

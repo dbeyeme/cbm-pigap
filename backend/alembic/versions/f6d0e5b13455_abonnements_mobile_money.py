@@ -78,10 +78,22 @@ def upgrade() -> None:
         sa.Column("embarcations_incluses", sa.Integer(), nullable=False, server_default="1"),
         sa.Column("date_debut", sa.DateTime(timezone=True), nullable=True),
         sa.Column("date_fin", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("auto_renouvellement", sa.Boolean(), nullable=False, server_default=sa.text("false")),
+        sa.Column(
+            "auto_renouvellement", sa.Boolean(), nullable=False, server_default=sa.text("false")
+        ),
         sa.Column("notes", sa.Text(), nullable=True),
-        sa.Column("date_creation", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("date_mise_a_jour", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column(
+            "date_creation",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "date_mise_a_jour",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.ForeignKeyConstraint(["organisation_id"], ["organisations.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["pecheur_id"], ["pecheurs.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
@@ -108,13 +120,20 @@ def upgrade() -> None:
             server_default=sa.text("'{}'::jsonb"),
             nullable=False,
         ),
-        sa.Column("date_creation", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column(
+            "date_creation",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.Column("date_confirmation", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(["abonnement_id"], ["abonnements.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("reference_interne"),
     )
-    op.create_index("ix_paiements_mobile_money_abonnement_id", "paiements_mobile_money", ["abonnement_id"])
+    op.create_index(
+        "ix_paiements_mobile_money_abonnement_id", "paiements_mobile_money", ["abonnement_id"]
+    )
     op.create_index("ix_paiements_mobile_money_statut", "paiements_mobile_money", ["statut"])
 
 
