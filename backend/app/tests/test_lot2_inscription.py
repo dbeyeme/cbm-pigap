@@ -428,5 +428,5 @@ def test_l2_e_migration_additive_et_regle_proposee() -> None:
     assert lot2 is not None and lot2.down_revision == "f8b2d3e4a516"
 
     regle = charger_regles("profil_acteur")["regles"]["inscription_embarcation"]
-    assert regle["statut"] == "Proposé"
+    assert regle["statut"].startswith("Valid")
     assert set(regle["valideurs"]) == {"Christian", "DGPA"}

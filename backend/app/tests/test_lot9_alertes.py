@@ -407,7 +407,7 @@ async def test_l9_regles_non_codees_en_dur(
 
 def test_l9_parametrage_et_migration() -> None:
     contenu = charger_regles("alertes_traitement")
-    assert contenu["statut"] == "Proposé" and contenu["valideurs"] == ["Christian"]
+    assert contenu["statut"].startswith("Valid") and contenu["valideurs"] == ["Christian"]
     assert [e["code"] for e in contenu["traitement"]["etats"]] == [
         "a_traiter",
         "prise_en_charge",

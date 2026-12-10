@@ -1,6 +1,6 @@
 """Indicateurs océanographiques du score de secteur favorable (lot 11, ADR-016).
 
-Statut : Proposé (valideurs : Christian, expert halieutique), paramétré dans
+Statut : validé le 2026-12-11 (valideurs : Christian, expert halieutique), paramétré dans
 `data/regles/zones_favorables.json`.
 
 - Température de surface : écart du jour à la moyenne des `jours_reference`

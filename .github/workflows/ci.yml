@@ -59,3 +59,45 @@ jobs:
 
       - name: Pytest
         run: pytest
+
+  e2e-portail:
+    name: Tests d'interface du portail (Playwright)
+    runs-on: ubuntu-latest
+    # Pages publiques seulement : aucun serveur d'API ni secret requis ; les appels
+    # d'API nécessaires sont simulés dans les tests (page.route).
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typage
+        run: npx tsc -b --noEmit
+
+      - name: Navigateur Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        run: npm run test:e2e
+        env:
+          CI: "true"
+
+      - name: Traces en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: web/test-results/
+          retention-days: 7

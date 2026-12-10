@@ -3,7 +3,8 @@
 Demande du porteur : des alertes décrites en clair, traitées en plusieurs états
 avec un commentaire à chaque étape, et un journal qui garde qui a fait quoi.
 
-Règles au statut « Proposé » (valideur : Christian), dans
+Règles validées le 2026-12-11 (valideur : Christian), modifiables depuis le
+portail (ADR-017), dans
 `backend/app/data/regles/alertes_traitement.json` : états, transitions permises,
 longueur du commentaire, correspondance avec les statuts historiques, libellés
 et modèles des descriptions. Aucune de ces valeurs n'est écrite dans le code.

@@ -1,6 +1,6 @@
 {
   "version": "2026-11-24",
-  "statut": "Proposé",
+  "statut": "Validé le 2026-12-11",
   "valideurs": ["Christian"],
   "note": "Carte de suivi (lot 4) : régularité affichée dans les flux de la carte, âge des positions, alertes automatiques sur les navires AIS. Vocabulaire : « navire à contrôler », jamais « pirate » ni « infraction » avant le constat d'un agent (cahier §3.1). Modifier ce fichier change le comportement sans toucher au code.",
   "carte": {
@@ -22,8 +22,8 @@
     "extinction_signal": "Alerte quand un navire qui faisait route dans les eaux gabonaises, hors d'un port, n'émet plus depuis la durée indiquée, sans avoir été revu ailleurs. Aucune alerte quand la source AIS elle-même ne reçoit plus rien, et au plus max_alertes_par_evaluation alertes à la fois."
   },
   "regles": {
-    "regularite_carte": {"enonce": "Le niveau de régularité (conforme, à vérifier, navire à contrôler) et ses motifs sont fournis avec chaque position de la carte, selon les mêmes critères que la fiche.", "statut": "Proposé", "valideurs": ["Christian"]},
-    "age_positions": {"enonce": "Chaque position porte son âge ; une observation AIS de plus de 24 heures est retirée de la carte.", "statut": "Proposé", "valideurs": ["Christian"]},
-    "alertes_ais": {"enonce": "Trois alertes automatiques sur les navires AIS : navire de pêche absent du registre dans les eaux gabonaises, présence en zone interdite, extinction prolongée du signal.", "statut": "Proposé", "valideurs": ["Christian"]}
+    "regularite_carte": {"enonce": "Le niveau de régularité (conforme, à vérifier, navire à contrôler) et ses motifs sont fournis avec chaque position de la carte, selon les mêmes critères que la fiche.", "statut": "Validée le 2026-12-11", "valideurs": ["Christian"]},
+    "age_positions": {"enonce": "Chaque position porte son âge ; une observation AIS de plus de 24 heures est retirée de la carte.", "statut": "Validée le 2026-12-11", "valideurs": ["Christian"]},
+    "alertes_ais": {"enonce": "Trois alertes automatiques sur les navires AIS : navire de pêche absent du registre dans les eaux gabonaises, présence en zone interdite, extinction prolongée du signal.", "statut": "Validée le 2026-12-11", "valideurs": ["Christian"]}
   }
 }

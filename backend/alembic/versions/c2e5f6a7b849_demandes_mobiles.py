@@ -92,7 +92,8 @@ def upgrade() -> None:
 
     # Recherche des alertes par empreinte (anti-doublon des règles, alertes AIS du lot 4)
     op.execute(
-        "CREATE INDEX IF NOT EXISTS ix_alertes_empreinte ON alertes ((declencheur ->> 'fingerprint'))"
+        "CREATE INDEX IF NOT EXISTS ix_alertes_empreinte "
+        "ON alertes ((declencheur ->> 'fingerprint'))"
     )
 
 

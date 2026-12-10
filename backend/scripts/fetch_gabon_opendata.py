@@ -45,11 +45,13 @@ OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
 ]
 # Bbox Gabon (évite area ISO3166, plus lourd côté Overpass).
-OVERPASS_QL = """
+_RIVIERES_OSM = "Ogooué|Ogooue|Komo|Ntem|Nyanga|Ngounié|Ngounie|Ivindo"
+_FILTRE_OSM = f'["waterway"="river"]["name"~"{_RIVIERES_OSM}",i]( -4.0,8.5,2.4,14.6 );'
+OVERPASS_QL = f"""
 [out:json][timeout:120];
 (
-  way["waterway"="river"]["name"~"Ogooué|Ogooue|Komo|Ntem|Nyanga|Ngounié|Ngounie|Ivindo",i]( -4.0,8.5,2.4,14.6 );
-  relation["waterway"="river"]["name"~"Ogooué|Ogooue|Komo|Ntem|Nyanga|Ngounié|Ngounie|Ivindo",i]( -4.0,8.5,2.4,14.6 );
+  way{_FILTRE_OSM}
+  relation{_FILTRE_OSM}
 );
 out geom;
 """
@@ -193,7 +195,6 @@ def _contains(water, lon: float, lat: float) -> bool:
 
 
 def _snap(water, lon: float, lat: float) -> tuple[float, float]:
-    p = Point(lon, lat)
     if _contains(water, lon, lat):
         return (lon, lat)
     for r in (0.01, 0.02, 0.04, 0.08, 0.12):
@@ -207,7 +208,9 @@ def _snap(water, lon: float, lat: float) -> tuple[float, float]:
     return (round(lon, 5), round(lat, 5))
 
 
-def sample_line(water, coords: list, n: int = 10, reverse: bool = False) -> list[tuple[float, float]]:
+def sample_line(
+    water, coords: list, n: int = 10, reverse: bool = False
+) -> list[tuple[float, float]]:
     ls = LineString(coords)
     if ls.length == 0 or len(coords) < 2:
         return []
@@ -414,6 +417,7 @@ def sync_ts(bundle: dict) -> None:
             "  }"
         )
 
+    routes_ts = ",\n".join(blocks)
     ts = f"""/**
  * Corridors démo — générés depuis data/open-data/gabon/ (ZEE Marine Regions + OSM).
  * Ne pas éditer à la main : python backend/scripts/fetch_gabon_opendata.py
@@ -470,7 +474,7 @@ export function isOnWater(lon: number, lat: number): boolean {{
 }}
 
 export const GABON_MARITIME_ROUTES: MaritimeRoute[] = [
-{",\n".join(blocks)},
+{routes_ts},
 ];
 
 export function getMaritimeRoute(id: MaritimeRouteId): MaritimeRoute {{

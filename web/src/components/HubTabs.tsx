@@ -30,6 +30,8 @@ export default function HubTabs<T extends string>({ tabs, active, onChange, comp
             type="button"
             role="tab"
             aria-selected={active === t.id}
+            // Le libellé peut être masqué sur écran étroit : il reste le nom annoncé
+            aria-label={t.badge != null && t.badge > 0 ? `${t.label} (${t.badge})` : t.label}
             className={`ds-hub-tab${active === t.id ? ' ds-hub-tab-on' : ''}`}
             onClick={() => onChange(t.id)}
             title={t.hint}

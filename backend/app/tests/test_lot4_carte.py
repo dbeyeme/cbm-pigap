@@ -382,7 +382,7 @@ async def test_l4_alertes_ais_reglees_par_le_parametrage(
 
 def test_l4_parametrage_propose_et_vocabulaire() -> None:
     contenu = charger_regles("carte_suivi")
-    assert contenu["statut"] == "Proposé" and contenu["valideurs"] == ["Christian"]
+    assert contenu["statut"].startswith("Valid") and contenu["valideurs"] == ["Christian"]
     assert set(contenu["explications"]) == set(contenu["carte"]) | set(contenu["alertes_ais"])
     assert contenu["carte"]["libelles_regularite"]["alerte"] == "Navire à contrôler"
     # La note du fichier cite les mots proscrits pour les écarter : seuls les textes

@@ -17,10 +17,13 @@ Décisions techniques structurantes de CBM-PIGAP.
 | [ADR-009](ADR-009-suivi-temps-reel-sources-position.md) | Suivi temps réel : triangulation GSM/GPS écartée, balises NEMO de l'État | Proposé | 2026-10-01 |
 | [ADR-010](ADR-010-fonds-de-carte-sans-cle.md) | Fonds de carte du portail : service sans clé, cible auto-hébergée | Accepté | 2026-11-24 |
 | [ADR-011](ADR-011-global-fishing-watch-source-differee.md) | Global Fishing Watch : source différée pour les navires industriels | Accepté pour essai hors service | 2026-11-24 |
-| [ADR-012](ADR-012-un-appareil-un-pecheur.md) | Un appareil, un seul compte pêcheur : rattachement côté serveur | Accepté sur le principe, modalités « Proposé » | 2026-11-25 |
-| [ADR-013](ADR-013-base-de-test-dediee.md) | Base PostgreSQL et PostGIS dédiée aux tests du serveur | Proposé | 2026-11-24 |
+| [ADR-012](ADR-012-un-appareil-un-pecheur.md) | Un appareil, un seul compte pêcheur : rattachement côté serveur | Accepté (modalités validées le 2026-12-11) | 2026-11-25 |
+| [ADR-013](ADR-013-base-de-test-dediee.md) | Base PostgreSQL et PostGIS dédiée aux tests du serveur | Accepté le 2026-12-11 | 2026-11-24 |
 | [ADR-014](ADR-014-commandes-client-pecheur.md) | Commandes client → pêcheur, sans paiement (lot 7) | Accepté | 2026-11-27 |
 | [ADR-015](ADR-015-perimetre-suivi-multi-zones.md) | Périmètre de suivi multi-zones activable (lot 8) | Accepté | 2026-11-27 |
+| [ADR-016](ADR-016-sorties-lieu-de-peche-zones-favorables.md) | Sorties, lieu de pêche proposé, zones favorables (lot 11) | Accepté | 2026-12-11 |
+| [ADR-017](ADR-017-parametrages-modifiables-portail.md) | Paramétrages métier modifiables depuis le portail | Accepté | 2026-12-11 |
+| [ADR-018](ADR-018-signature-diffusion-android.md) | Signature de diffusion de l'application Android | Accepté | 2026-12-11 |
 
 ## Convention
 

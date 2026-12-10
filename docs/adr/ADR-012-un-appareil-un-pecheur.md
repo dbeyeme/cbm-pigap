@@ -1,6 +1,6 @@
 # ADR-012 : un appareil, un seul compte pêcheur
 
-- **Statut :** Accepté sur le principe (demande du porteur du 2026-11-25) ; modalités marquées « Proposé » à valider
+- **Statut :** Accepté (principe le 2026-11-25 ; modalités R2 à R6 et valeurs validées le 2026-12-11, modifiables depuis le portail, ADR-017)
 - **Date :** 2026-11-25
 - **Décideurs :** Christian BEYEME (+ agent)
 - **Liens :** [ADR-009](ADR-009-suivi-temps-reel-sources-position.md), [chantier de novembre 2026](../chantier-evolutions-2026-11.md), cahier §5.2 et §7
@@ -31,11 +31,11 @@ Option 2, appliquée côté serveur et relayée par l'application.
 | Règle | Statut | Valideur |
 |-------|--------|----------|
 | R1. Un appareil n'accepte qu'un seul compte pêcheur | Décidée le 2026-11-25 | Christian |
-| R2. Un compte pêcheur n'est rattaché qu'à un appareil ; un appareil supplémentaire (pêcheur qui arme plusieurs embarcations) s'obtient sur autorisation d'un agent ou d'un administrateur | Proposé | Christian, DGPA |
-| R3. Une embarcation n'est suivie que par un appareil à la fois ; un second appareil qui émet pour elle dans la fenêtre d'exclusivité est refusé et signalé | Proposé (fenêtre de 30 minutes à valider) | Christian, expert halieutique |
-| R4. Le changement de téléphone (perte, panne, remplacement) passe par une libération faite par un agent ou un administrateur, avec motif, auteur et date conservés | Proposé | Christian |
-| R5. L'identifiant de l'appareil n'est conservé que sous forme d'empreinte non réversible ; le pêcheur en est informé à la première connexion | Proposé | Christian (donnée personnelle) |
-| R6. Les comptes d'agents ne sont pas concernés : ils n'émettent pas de positions | Proposé | Christian |
+| R2. Un compte pêcheur n'est rattaché qu'à un appareil ; un appareil supplémentaire (pêcheur qui arme plusieurs embarcations) s'obtient sur autorisation d'un agent ou d'un administrateur | Validée le 2026-12-11 | Christian, DGPA |
+| R3. Une embarcation n'est suivie que par un appareil à la fois ; un second appareil qui émet pour elle dans la fenêtre d'exclusivité est refusé et signalé | Validée le 2026-12-11 (fenêtre de 30 minutes) | Christian, expert halieutique |
+| R4. Le changement de téléphone (perte, panne, remplacement) passe par une libération faite par un agent ou un administrateur, avec motif, auteur et date conservés | Validée le 2026-12-11 | Christian |
+| R5. L'identifiant de l'appareil n'est conservé que sous forme d'empreinte non réversible ; le pêcheur en est informé à la première connexion | Validée le 2026-12-11 | Christian (donnée personnelle) |
+| R6. Les comptes d'agents ne sont pas concernés : ils n'émettent pas de positions | Validée le 2026-12-11 | Christian |
 
 Les paramètres (fenêtre d'exclusivité, nombre d'appareils par défaut, mode d'application) vivent dans un fichier de règles versionné, ni dans le code ni dans l'environnement.
 

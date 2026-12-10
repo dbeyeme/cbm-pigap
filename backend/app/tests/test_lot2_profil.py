@@ -160,7 +160,7 @@ async def test_l2_f_page_de_profil_especes_tirees_des_captures(
     assert profil["especes_masquees"] == [] and profil["mes_tarifs"] == []
     assert profil["tarifs_visibles"] is False and profil["ouvert_au_public"] is False
     assert profil["lien_public"] is None and profil["presentation"] is None
-    assert profil["statut_regles"] == "Proposé"
+    assert profil["statut_regles"].startswith("Valid")
     assert profil["limites"] == {
         "presentation_max_caracteres": 600,
         "tarifs_max": 30,
@@ -820,7 +820,7 @@ def test_l2_f_parametrage_du_depot_et_statut_des_regles() -> None:
     """Visibilité et tarifs sont décidés ; espèces et vitrine publique restent « Proposé »."""
     contenu = charger_regles("profil_acteur")
     lu, entete = regle_profil()
-    assert entete["statut"] == "Proposé"
+    assert entete["statut"].startswith("Valid")
     assert lu.unites_tarif == ["kg", "unite"]
     assert set(contenu["explications"]) == set(contenu["profil"])
     regles = contenu["regles"]
@@ -836,6 +836,6 @@ def test_l2_f_parametrage_du_depot_et_statut_des_regles() -> None:
         assert regles[decidee]["statut"].startswith("Décidée"), decidee
     proposees = ("especes", "especes_protegees", "vitrine_publique", "inscription_embarcation")
     for proposee in proposees:
-        assert regles[proposee]["statut"] == "Proposé", proposee
+        assert regles[proposee]["statut"].startswith("Valid"), proposee
         assert regles[proposee]["valideurs"], proposee
     assert datetime.now(UTC) - timedelta(days=lu.especes_periode_jours) < datetime.now(UTC)

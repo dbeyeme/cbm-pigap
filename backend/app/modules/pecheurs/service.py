@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -107,29 +107,53 @@ async def get_pecheur(db: AsyncSession, pecheur_id: UUID) -> Pecheur:
     return pecheur
 
 
-async def search_pecheurs(db: AsyncSession, q: str) -> list[Pecheur]:
+LIMITE_LISTE_DEFAUT = 200
+LIMITE_RECHERCHE_DEFAUT = 50
+
+
+def _filtre_recherche(q: str):
     term = f"%{q.strip()}%"
+    return or_(
+        Pecheur.nom.ilike(term),
+        Pecheur.prenom.ilike(term),
+        Pecheur.numero_licence.ilike(term),
+    )
+
+
+async def _page_pecheurs(
+    db: AsyncSession, filtre, limit: int, offset: int
+) -> tuple[list[Pecheur], int]:
+    total_stmt = select(func.count()).select_from(Pecheur)
+    stmt = select(Pecheur).order_by(Pecheur.nom, Pecheur.prenom, Pecheur.id)
+    if filtre is not None:
+        total_stmt = total_stmt.where(filtre)
+        stmt = stmt.where(filtre)
+    total = (await db.execute(total_stmt)).scalar_one()
+    result = await db.execute(stmt.limit(limit).offset(offset))
+    return list(result.scalars().all()), int(total)
+
+
+async def search_pecheurs(
+    db: AsyncSession,
+    q: str,
+    *,
+    limit: int = LIMITE_RECHERCHE_DEFAUT,
+    offset: int = 0,
+) -> tuple[list[Pecheur], int]:
+    """Recherche paginée ; renvoie la page demandée et le total des correspondances."""
     if not q.strip():
         raise bad_request("Paramètre de recherche vide", "EMPTY_QUERY")
-    stmt = (
-        select(Pecheur)
-        .where(
-            or_(
-                Pecheur.nom.ilike(term),
-                Pecheur.prenom.ilike(term),
-                Pecheur.numero_licence.ilike(term),
-            )
-        )
-        .order_by(Pecheur.nom, Pecheur.prenom)
-        .limit(50)
-    )
-    result = await db.execute(stmt)
-    return list(result.scalars().all())
+    return await _page_pecheurs(db, _filtre_recherche(q), limit, offset)
 
 
-async def list_pecheurs(db: AsyncSession) -> list[Pecheur]:
-    result = await db.execute(select(Pecheur).order_by(Pecheur.nom, Pecheur.prenom).limit(200))
-    return list(result.scalars().all())
+async def list_pecheurs(
+    db: AsyncSession,
+    *,
+    limit: int = LIMITE_LISTE_DEFAUT,
+    offset: int = 0,
+) -> tuple[list[Pecheur], int]:
+    """Registre paginé ; renvoie la page demandée et le total du registre."""
+    return await _page_pecheurs(db, None, limit, offset)
 
 
 async def update_pecheur(db: AsyncSession, pecheur_id: UUID, data: PecheurUpdate) -> Pecheur:

@@ -17,13 +17,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import delete, select
-
 from app.db.enums import TypeZone
 from app.db.models import ZoneReglementee
 from app.db.session import AsyncSessionLocal
 from app.modules.zones.geo import polygon_to_wkt
 from app.schemas.common import PolygonGeoJSON
+from sqlalchemy import delete, select
 
 # Trois secteurs distincts et séparés géographiquement (Estuaire / Cap Lopez / Ogooué).
 DEMO_ZONES = [

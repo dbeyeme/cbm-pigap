@@ -1,6 +1,6 @@
 # ADR-013 : base PostgreSQL et PostGIS dédiée aux tests du serveur
 
-- **Statut :** Proposé (à valider par Christian)
+- **Statut :** Accepté le 2026-12-11 (validé par Christian)
 - **Date :** 2026-11-24
 - **Décideurs :** Christian BEYEME (+ agent)
 - **Liens :** [compte rendu](../tests-base-dediee.md), `backend/app/tests/base_de_test.py`, `backend/app/tests/conftest.py`

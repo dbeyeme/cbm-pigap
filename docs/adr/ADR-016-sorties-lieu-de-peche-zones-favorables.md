@@ -1,6 +1,6 @@
 # ADR-016 : Déclaration de sortie, lieu de pêche proposé et zones favorables enrichies (lot 11)
 
-- **Statut :** Proposé (règles métier au statut « Proposé », décision soumise à Christian)
+- **Statut :** Accepté le 2026-12-11 (règles et seuils validés par Christian, modifiables depuis le portail, ADR-017)
 - **Date :** 2026-11-27
 - **Décideurs :** Christian BEYEME (+ agent)
 - **Liens :** [étude du 2026-10-30](../etude-localisation-sans-capteur-et-zones-favorables.md), [lot 11](../lot-11-sorties-lieu-zones-favorables.md), [ADR-008](ADR-008-meteo-marine-open-data.md), [ADR-009](ADR-009-suivi-temps-reel-sources-position.md), cahier §5.2 et §5.7
