@@ -122,7 +122,26 @@ EXPO_PUBLIC_MODE_DEMO=false TMPDIR="$(mktemp -d)" ./gradlew :app:createBundleRel
 
 Les deux versions portent le même identifiant d'application : un téléphone n'en garde qu'une.
 
-Identifiant d'application : `com.kimbaconnect.cbmpigap` (`app.json`). La version de diffusion est signée avec la clé de débogage par défaut : suffisant pour une installation directe, à remplacer par une clé propre au projet avant toute diffusion large. L'identifiant Android transmis au serveur (ADR-012) dépend de cette clé : la fixer avant la mise en service de la règle.
+Identifiant d'application : `com.kimbaconnect.cbmpigap` (`app.json`).
+
+### Signature de diffusion (ADR-018)
+
+Depuis le 2026-12-11, toute construction de diffusion est signée avec la clé propre au projet, réinscrite dans `android/app/build.gradle` à chaque `prebuild` par le greffon `plugins/signature-diffusion.js`. Gradle lit la clé dans `~/.gradle/gradle.properties` du poste de construction :
+
+```properties
+PIGAP_DIFFUSION_STORE_FILE=/chemin/vers/cbm-pigap-diffusion.jks
+PIGAP_DIFFUSION_KEY_ALIAS=cbm-pigap
+PIGAP_DIFFUSION_STORE_PASSWORD=...
+PIGAP_DIFFUSION_KEY_PASSWORD=...
+```
+
+Sans ces propriétés, la construction de diffusion s'arrête. Pour un essai local qui ne sera jamais diffusé : `./gradlew assembleRelease -PpigapSignatureEssai=true` (clé de débogage). Contrôler la signature d'un APK avant publication (empreinte attendue `17:A3:D2:8E:…:97:66`, voir ADR-018) :
+
+```bash
+"$ANDROID_HOME"/build-tools/36.0.0/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+```
+
+La clé et son mot de passe ne sont jamais dans le dépôt ; ils doivent être sauvegardés dans le coffre de la société. Les versions 0.3.1 et antérieures, signées avec la clé de débogage, ne se mettent pas à jour par-dessus : désinstaller puis installer, après avoir synchronisé les envois en attente. L'identifiant Android transmis au serveur (ADR-012) change avec la clé : un pêcheur déjà rattaché à l'ancienne installation doit faire libérer son appareil par un agent.
 
 Diffusion : l'accueil du portail web pointe vers
 `https://github.com/dbeyeme/cbm-pigap/releases/latest/download/CBM-PIGAP.apk` (adresse modifiable par `VITE_APK_URL` côté web). Pour diffuser une nouvelle version, publier l'APK sous le nom exact `CBM-PIGAP.apk` dans une nouvelle version marquée « latest », puis mettre à jour la version et la taille affichées dans `web/src/pages/LandingPage.tsx` (constante `APK`).
