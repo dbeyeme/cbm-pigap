@@ -2,7 +2,7 @@
   "expo": {
     "name": "CBM-PIGAP",
     "slug": "cbm-pigap",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -22,7 +22,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.kimbaconnect.cbmpigap",
-      "versionCode": 7,
+      "versionCode": 8,
       "allowBackup": false,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS"

@@ -133,3 +133,14 @@ security find-generic-password -s cbmpigap-demo-admin -w
 ```
 
 Les anciens mots de passe, lisibles dans l'historique du dépôt, ne permettent plus de se connecter. La connexion à l'écran avec les nouveaux reste à faire par Christian.
+
+## 7. Fusion, mise en ligne et APK 0.3.2 (2026-12-11)
+
+| Étape | Résultat |
+|-------|----------|
+| Fusion de la PR 3 dans `main` | Faite à la demande de Christian après CI verte : `c10b36a` |
+| Mise en ligne du serveur | **Bloquée** : Railway refuse le téléversement, période d'essai du compte expirée (choix d'une offre payante requis). La version en ligne (2026-12-08) fonctionne toujours, `/health` 200 |
+| Mise en ligne du portail | **Suspendue** jusqu'à celle du serveur : le nouvel écran Équipe proposerait les rôles autorité et chercheur, refusés par le serveur en ligne |
+| APK de démonstration 0.3.2 (versionCode 8) | Construite sur la branche `chore/apk-0.3.2-demo` (numéro de version seul modifié) : `mobile/dist/CBM-PIGAP-0.3.2-demonstration.apk`, hors git ; mots de passe agent et pêcheur lus dans le trousseau à la construction |
+| Contrôle du paquet | Adresse du serveur de production et du portail `cbmpigap.vercel.app` ; aucune adresse d'essai ; aucun ancien mot de passe ; mots de passe agent et pêcheur présents, administrateur et autorité absents |
+| Diffusion de l'APK | Version GitHub publique `v0.3.2-mobile`, décision de Christian du 2026-12-11 en connaissance de cause : les mots de passe agent et pêcheur sont lisibles par quiconque télécharge l'APK. Même clé de signature que la 0.3.1 (remplacement sans désinstallation) ; SHA-256 `a4ac9ab8750fcde42f533c7848f3f802b657a06d858c435dcc9b03ab313948be` |
