@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     # Rappel de déclaration : délai après le retour au port sans capture déclarée
     alerte_rappel_declaration_heures: float = 2.0
     # Origine publique du portail (QR codes de vérification des licences et quittances)
-    public_web_url: str = "https://cbm-pigap-web.vercel.app"
+    public_web_url: str = "https://cbmpigap.vercel.app"
     # Météo-marine (Open-Meteo, CC BY 4.0) : bulletin, zones calculées, alertes auto
     meteo_enabled: bool = True
     meteo_cache_minutes: int = 30

@@ -15,12 +15,24 @@ type DemoAccount = { email: string; password: string; label: string };
  * (`src/config.ts`), écrite ici en toutes lettres : la compilation retire
  * alors ces identifiants du paquet d'une construction destinée au terrain
  * (`EXPO_PUBLIC_MODE_DEMO=false`).
+ *
+ * Aucun mot de passe n'est écrit dans le code (dépôt public) : ils sont lus à
+ * la construction dans `EXPO_PUBLIC_DEMO_AGENT_PASSWORD` et
+ * `EXPO_PUBLIC_DEMO_PECHEUR_PASSWORD`. Sans eux, seul le courriel est proposé.
  */
 export const DEMO_ACCOUNTS: Record<DemoRole, DemoAccount> | null =
   process.env.EXPO_PUBLIC_MODE_DEMO !== 'false'
     ? {
-        agent: { email: 'agent@example.com', password: 'AgentPass123!', label: 'Agent' },
-        pecheur: { email: 'pecheur1@example.com', password: 'PecheurPass1!', label: 'Pêcheur' },
+        agent: {
+          email: 'agent@example.com',
+          password: process.env.EXPO_PUBLIC_DEMO_AGENT_PASSWORD ?? '',
+          label: 'Agent',
+        },
+        pecheur: {
+          email: 'pecheur1@example.com',
+          password: process.env.EXPO_PUBLIC_DEMO_PECHEUR_PASSWORD ?? '',
+          label: 'Pêcheur',
+        },
       }
     : null;
 

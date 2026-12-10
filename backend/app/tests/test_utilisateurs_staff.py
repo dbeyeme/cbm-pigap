@@ -134,6 +134,72 @@ async def test_reject_pecheur_role_on_staff_endpoint(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("role", ["autorite", "chercheur"])
+async def test_admin_cree_autorite_et_chercheur(
+    client: AsyncClient, admin_headers: dict[str, str], role: str
+) -> None:
+    """Décision du 2026-12-08 : l'administrateur crée les comptes autorité et chercheur."""
+    email = f"{role}.{uuid.uuid4().hex[:6]}@example.com"
+    res = await client.post(
+        "/api/v1/utilisateurs",
+        headers=admin_headers,
+        json={
+            "nom": f"Compte {role}",
+            "role": role,
+            "email": email,
+            "mot_de_passe": "Valeur-essai-1",
+        },
+    )
+    assert res.status_code == 201, res.text
+    assert res.json()["role"] == role
+
+    liste = await client.get(
+        "/api/v1/utilisateurs", headers=admin_headers, params={"role": role, "q": email}
+    )
+    assert liste.status_code == 200
+    assert [u["email"] for u in liste.json()] == [email]
+
+    login = await client.post(
+        "/api/v1/auth/login", json={"email": email, "mot_de_passe": "Valeur-essai-1"}
+    )
+    assert login.status_code == 200, login.text
+
+
+@pytest.mark.asyncio
+async def test_agent_ne_cree_pas_d_autorite(
+    client: AsyncClient, agent_headers: dict[str, str]
+) -> None:
+    res = await client.post(
+        "/api/v1/utilisateurs",
+        headers=agent_headers,
+        json={
+            "nom": "Autorité",
+            "role": "autorite",
+            "email": f"aut.{uuid.uuid4().hex[:6]}@example.com",
+            "mot_de_passe": "Valeur-essai-1",
+        },
+    )
+    assert res.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_reject_organisation_role_on_staff_endpoint(
+    client: AsyncClient, admin_headers: dict[str, str]
+) -> None:
+    res = await client.post(
+        "/api/v1/utilisateurs",
+        headers=admin_headers,
+        json={
+            "nom": "Org",
+            "role": "organisation",
+            "email": f"org.{uuid.uuid4().hex[:6]}@example.com",
+            "mot_de_passe": "Valeur-essai-1",
+        },
+    )
+    assert res.status_code == 422
+
+
+@pytest.mark.asyncio
 async def test_cannot_delete_self(
     client: AsyncClient, engine, admin_headers: dict[str, str]
 ) -> None:

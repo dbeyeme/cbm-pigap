@@ -5,6 +5,39 @@ Chaque module terminé = une entrée. Langage clair pour le porteur de projet.
 
 ---
 
+## [2026-12-08] Application Android 0.3.1 : nouvelle adresse du portail
+
+**Ce qui a été fait :**
+- Bascule du serveur Railway vérifiée avant construction : `/health` avec l'origine `https://cbmpigap.vercel.app` renvoie 200 et l'en-tête d'origine autorisée ; l'ancienne origine n'est plus acceptée
+- Application Android 0.3.1 (code 7) construite avec un cache Metro neuf (`TMPDIR` dédié) après régénération de `android/` ; seul changement fonctionnel : le QR de la carte professionnelle renvoie vers `https://cbmpigap.vercel.app`
+- Accueil du portail mis à jour (version 0.3.1, taille inchangée à 120 Mo) ; version GitHub `v0.3.1-mobile` publiée depuis la session principale (fichier `CBM-PIGAP.apk`, marquée « latest », adresse « latest » contrôlée) ; remise en ligne de l'accueil sur Vercel refusée en mode automatique et remise à Christian (`vercel deploy --prod --yes` depuis `web/`)
+
+**Pourquoi :** demande de Christian « déploie la nouvelle version android reconstruite avec les nouveaux liens » ; les QR émis par la 0.3.0 pointent vers l'ancienne adresse, supprimée après la bascule
+
+**Tests réalisés :** paquet de l'APK contrôlé : une occurrence de l'adresse du serveur de production et une de la nouvelle adresse du portail, aucune ancienne adresse ni adresse d'essai, pas de trafic en clair ; manifeste : `com.kimbaconnect.cbmpigap`, code 7, version 0.3.1, Android 7.0 minimum ; empreinte SHA-256 `8866afda…cea186` reprise dans les notes de version ; portail : `tsc` sans erreur
+
+**Points ouverts :** remise en ligne de l'accueil du portail (Christian) ; réimpression des cartes professionnelles émises par la 0.3.0 ; clé de signature propre au projet avant diffusion large ; contrôle à l'écran de l'installation sur un téléphone (Christian)
+
+---
+
+## [2026-12-08] Portail : nouveau lien Vercel `cbmpigap`
+
+**Ce qui a été fait :**
+- Lien Vercel du poste réinitialisé (`web/.vercel/` et jeton de la CLI retirés), puis dossier `web/` relié au nouveau projet `cbmpigap` (équipe byd-digital1)
+- Variable `VITE_API_URL` posée sur le projet (Production et Preview) vers le serveur Railway ; portail mis en ligne à l'adresse `https://cbmpigap.vercel.app`
+- Adresse du portail mise à jour dans les valeurs par défaut : serveur (`public_web_url`), tests de sécurité, application mobile (`EXPO_PUBLIC_PORTAIL_URL`), `.env.example` (y compris l'expression des aperçus)
+- Compte rendu : `docs/mise-en-ligne-portail-cbmpigap.md` (commande Railway et suppression de l'ancien projet)
+- Bascule du serveur faite par Christian (`CORS_ORIGINS`, `CORS_ORIGIN_REGEX`, `PUBLIC_WEB_URL` posés sur le service Railway, redémarrage) ; vérifiée : nouvelle origine et aperçus acceptés, ancienne origine refusée, préflight de connexion accepté
+- Projet Vercel `cbm-pigap-web` supprimé (décision de Christian) ; l'ancienne adresse répond 404, seul `cbmpigap` subsiste
+
+**Pourquoi :** demande de Christian « réinitialise les coordonnées de connexion et met le projet sur un nouveau lien Vercel de manière adaptée au backend » ; décisions en séance : même équipe, nom `cbmpigap`, ancien projet supprimé après bascule
+
+**Tests réalisés :** `pytest app/tests/test_security_redblue.py -k production` : 5 passés ; portail en ligne : réponse 200, paquet servi identique à la construction locale (`index-BO96vA1b.js`), adresse du serveur présente dans le paquet ; serveur : `/health` répond 200 mais sans en-tête d'origine autorisée pour la nouvelle adresse (attendu avant la bascule)
+
+**Points ouverts :** nouvelle construction et publication de l'application Android avec l'adresse du portail (session dédiée en cours) ; contrôle à l'écran connecté (Christian) ; commit de ce chantier (branche `chore/lot11-mise-en-ligne-apk`)
+
+---
+
 ## [2026-11-27] Lot 11 : mise en ligne et application 0.3.0
 
 **Ce qui a été fait :**
@@ -2016,4 +2049,51 @@ Chaque module terminé = une entrée. Langage clair pour le porteur de projet.
 - Script de seed modifié non commité (demande de commit à part)
 - `simulate_live_fleet.py` peut encore être lancé à la main ; il n'ajoute plus de bateaux s'il n'y en a que 5
 - Lots 7 et 8 toujours reportés
+
+---
+
+## [2026-12-08] Accès de connexion : mots de passe de démonstration hors du code, comptes autorité et chercheur
+
+**Ce qui a été construit :**
+- `backend/scripts/demo_identifiants.py` : mots de passe de démonstration lus dans `DEMO_ADMIN_PASSWORD`, `DEMO_AGENT_PASSWORD`, `DEMO_AUTORITE_PASSWORD`, `DEMO_PECHEUR_PASSWORD` ; arrêt en production si absents ; tirage au hasard ailleurs
+- `backend/scripts/remise_mots_de_passe_demo.py` : remise des 8 mots de passe et fermeture des sessions mobiles, contrôle seul par défaut, sans réensemencement
+- Graines, aide de connexion du portail et application mobile : plus aucun mot de passe écrit en dur
+- Route `/utilisateurs` et écran Équipe : création des comptes autorité et chercheur par l'administrateur
+
+**Pourquoi (lien avec le cahier des charges / ce document) :**
+- Le dépôt est public : les mots de passe des comptes de démonstration présents en production y étaient lisibles (point déjà relevé dans ce journal)
+- Décision du porteur du 2026-12-08 : « les comptes autorité et chercheur se créent par l'administrateur »
+
+**Technologies / principes utilisés :**
+- Échec fermé : tous les mots de passe lus avant la première écriture ; révocation des jetons de renouvellement
+- Rôles contrôlés côté serveur (administrateur seul ; rôle organisation refusé)
+
+**Tests réalisés :**
+- `test_demo_identifiants.py` (nouveau), `test_utilisateurs_staff.py` (4 cas ajoutés), `test_security_redblue.py` : 35 passés ; suite complète : 339 passés
+- Portail : `tsc`, lint, construction sans ancien mot de passe dans le paquet ; application : `tsc`, `jest` 124 passés
+
+**Points ouverts / dette technique :**
+- Changer les mots de passe en production (Christian) : seule cette rotation protège, l'historique git garde les anciens
+- Commit et mise en ligne du serveur et du portail sur demande ; nouvelle APK de démonstration
+- Changement de mot de passe non imposé à la première connexion
+
+---
+
+## [2026-12-11] Remise des mots de passe de démonstration en production
+
+**Ce qui a été construit :**
+- `scripts/remise_mots_de_passe_demo.py --verifier` : recette sans connexion (empreinte conforme, sessions actives)
+- 4 mots de passe aléatoires générés dans le trousseau macOS de Christian, jamais affichés ; remis sur les 8 comptes de la base de production `pigap`
+
+**Pourquoi (lien avec le cahier des charges / ce document) :**
+- Demande de Christian du 2026-12-11 ; les anciens mots de passe étaient lisibles dans l'historique du dépôt public
+
+**Technologies / principes utilisés :**
+- `railway run --service pigap-db` : variables de la base injectées dans le seul processus du script ; contrôle seul, puis écriture, puis recette
+
+**Tests réalisés :**
+- `test_demo_identifiants.py` : 9 passés ; recette production : 8 comptes conformes ; `/health` 200, portail 200
+
+**Points ouverts / dette technique :**
+- Connexion à l'écran avec les nouveaux mots de passe (Christian) ; nouvelle APK de démonstration
 

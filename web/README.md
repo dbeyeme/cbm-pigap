@@ -15,7 +15,8 @@ python scripts/seed_agent.py
 cd web
 npm install
 npm run dev
-# http://127.0.0.1:5173 — agent@example.com / AgentPass123!
+# http://127.0.0.1:5173 : agent@example.com, mot de passe de DEMO_AGENT_PASSWORD
+# (tiré au hasard et affiché par le script de graine si la variable est absente)
 ```
 
 ## Fonds de carte (ADR-010)

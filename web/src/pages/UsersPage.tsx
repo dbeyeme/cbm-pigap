@@ -22,7 +22,13 @@ type Props = {
 const ROLE_LABEL: Record<StaffRole, string> = {
   agent_controle: 'Agent de contrôle',
   admin: 'Administrateur',
+  autorite: 'Autorité',
+  chercheur: 'Chercheur',
 };
+
+function roleConnu(role: string): StaffRole {
+  return role in ROLE_LABEL ? (role as StaffRole) : 'agent_controle';
+}
 
 export default function UsersPage({ token, currentUserId, onError }: Props) {
   const [users, setUsers] = useState<StaffUser[]>([]);
@@ -81,7 +87,7 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
       return;
     }
     setNom(u.nom);
-    setRole(u.role === 'admin' ? 'admin' : 'agent_controle');
+    setRole(roleConnu(u.role));
     setEmail(u.email ?? '');
     setTelephone(u.telephone ?? '');
     setMotDePasse('');
@@ -161,7 +167,7 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
   }
 
   const admins = users.filter((u) => u.role === 'admin').length;
-  const agents = users.filter((u) => u.role !== 'admin').length;
+  const agents = users.filter((u) => u.role === 'agent_controle').length;
 
   return (
     <section className="stage stage-wide team-stage">
@@ -183,7 +189,7 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
           </>
         }
       >
-        <p>Créez et gérez les comptes agents et administrateurs. Réservé aux administrateurs.</p>
+        <p>Créez et gérez les comptes agents, administrateurs, autorités et chercheurs. Réservé aux administrateurs.</p>
         {status ? <p>{status}</p> : null}
       </PageBanner>
 
@@ -208,6 +214,8 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
                 <option value="">Tous</option>
                 <option value="agent_controle">Agents</option>
                 <option value="admin">Admins</option>
+                <option value="autorite">Autorités</option>
+                <option value="chercheur">Chercheurs</option>
               </select>
             </label>
             <div className="row-actions">
@@ -240,7 +248,7 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
                         {u.nom}
                       </button>
                     </td>
-                    <td data-label="Rôle">{ROLE_LABEL[u.role === 'admin' ? 'admin' : 'agent_controle']}</td>
+                    <td data-label="Rôle">{ROLE_LABEL[roleConnu(u.role)]}</td>
                     <td data-label="Contact">{u.email || u.telephone || '—'}</td>
                   </tr>
                 ))}
@@ -299,7 +307,7 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
         <p className="team-panel-lede">
           {selected
             ? 'Modifiez les informations puis enregistrez. Laissez le mot de passe vide pour ne pas le changer.'
-            : 'Remplissez le formulaire pour créer un agent ou un administrateur.'}
+            : 'Remplissez le formulaire pour créer un compte : agent, administrateur, autorité ou chercheur.'}
         </p>
         <form id="form-compte" className="stack-form form-grille" onSubmit={onSubmit}>
           <label>
@@ -311,6 +319,8 @@ export default function UsersPage({ token, currentUserId, onError }: Props) {
             <select value={role} onChange={(e) => setRole(e.target.value as StaffRole)}>
               <option value="agent_controle">Agent de contrôle</option>
               <option value="admin">Administrateur</option>
+              <option value="autorite">Autorité</option>
+              <option value="chercheur">Chercheur</option>
             </select>
           </label>
           <label>
