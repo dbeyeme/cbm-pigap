@@ -8,12 +8,20 @@ seul l'emplacement vient de l'environnement, jamais une valeur de règle.
 
 Échec fermé : un fichier absent ou illisible lève une erreur claire, aucune
 valeur de repli n'est codée en dur.
+
+Un administrateur peut modifier un paramétrage depuis le portail (ADR-017) : la
+version enregistrée en base prend alors le pas sur le fichier, qui reste la valeur
+d'origine. Ces versions sont chargées en mémoire par `app.modules.parametrages` ;
+un contenu candidat peut être essayé par `essai_de_contenu` avant d'être enregistré.
 """
 
 from __future__ import annotations
 
 import json
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +35,46 @@ logger = structlog.get_logger(__name__)
 
 _DOSSIER_DEFAUT = Path(__file__).resolve().parents[1] / "data" / "regles"
 _cache: dict[str, tuple[tuple[int, int], dict[str, Any]]] = {}
+# Versions modifiées depuis le portail, par nom de paramétrage (ADR-017)
+_surcharges: dict[str, dict[str, Any]] = {}
+# Contenu candidat, visible du seul contexte qui l'essaie
+_candidat: ContextVar[tuple[str, dict[str, Any]] | None] = ContextVar(
+    "regle_candidate", default=None
+)
+# Champs refusés lors du dernier essai, pour expliquer le refus à l'administrateur
+_refus_essai: ContextVar[list[str] | None] = ContextVar("regle_refus_essai", default=None)
+
+
+def remplacer_surcharges(surcharges: dict[str, dict[str, Any]]) -> None:
+    """Remplace l'ensemble des versions modifiées depuis le portail."""
+    _surcharges.clear()
+    _surcharges.update(surcharges)
+
+
+def surcharge(nom: str) -> dict[str, Any] | None:
+    return _surcharges.get(nom)
+
+
+@contextmanager
+def essai_de_contenu(nom: str, contenu: dict[str, Any]) -> Iterator[None]:
+    """Fait lire `contenu` à la place du paramétrage `nom`, dans ce seul contexte."""
+    jeton = _candidat.set((nom, contenu))
+    jeton_refus = _refus_essai.set([])
+    try:
+        yield
+    finally:
+        _candidat.reset(jeton)
+        _refus_essai.reset(jeton_refus)
+
+
+def refus_de_l_essai() -> list[str]:
+    """Champs refusés pendant l'essai en cours (`essai_de_contenu`)."""
+    return list(_refus_essai.get() or [])
+
+
+def charger_regles_fichier(nom: str) -> dict[str, Any]:
+    """Contenu d'origine du fichier `<nom>.json`, sans les modifications du portail."""
+    return _lire_fichier(nom)
 
 
 def dossier_regles() -> Path:
@@ -62,7 +110,18 @@ def regle_indisponible(nom: str) -> ApiError:
 
 
 def charger_regles(nom: str) -> dict[str, Any]:
-    """Contenu du fichier `<nom>.json`, relu s'il a changé depuis la dernière lecture."""
+    """Paramétrage `nom` en vigueur : contenu en essai, sinon version modifiée depuis
+    le portail, sinon fichier `<nom>.json` (relu s'il a changé sur le disque)."""
+    candidat = _candidat.get()
+    if candidat is not None and candidat[0] == nom:
+        return candidat[1]
+    modifie_portail = _surcharges.get(nom)
+    if modifie_portail is not None:
+        return modifie_portail
+    return _lire_fichier(nom)
+
+
+def _lire_fichier(nom: str) -> dict[str, Any]:
     chemin = dossier_regles() / f"{nom}.json"
     try:
         etat = chemin.stat()
@@ -91,6 +150,12 @@ def regle_invalide(nom: str, exc: ValidationError) -> ApiError:
     jamais leurs valeurs, pour qu'une faute de frappe ne reste pas sans indice."""
     champs = sorted({".".join(str(p) for p in e["loc"]) + " : " + e["type"] for e in exc.errors()})
     logger.warning("regle_invalide", fichier=nom, champs=champs)
+    refus = _refus_essai.get()
+    if refus is not None:
+        from app.core.validation_messages import format_validation_errors
+
+        for e in exc.errors():
+            refus.append(format_validation_errors([dict(e)]))
     return regle_indisponible(nom)
 
 

@@ -1032,3 +1032,29 @@ class AgentZone(Base):
     date_creation: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class ParametrageVersion(Base):
+    """Version d'un paramétrage métier modifiée depuis le portail (ADR-017).
+
+    Chaque modification ajoute une ligne, jamais ne la remplace : la plus récente
+    d'un paramétrage est en vigueur, les précédentes forment son historique et
+    peuvent être rétablies. Sans ligne, le fichier du dépôt s'applique.
+    """
+
+    __tablename__ = "parametrage_versions"
+    __table_args__ = (UniqueConstraint("nom", "numero", name="uq_parametrage_nom_numero"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    nom: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    numero: Mapped[int] = mapped_column(Integer, nullable=False)
+    contenu: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    motif: Mapped[str] = mapped_column(Text, nullable=False)
+    auteur_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("utilisateurs.id", ondelete="SET NULL"), nullable=True
+    )
+    # Numéro de la version rétablie, quand la modification en est un rétablissement
+    retablit_numero: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    date_creation: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )

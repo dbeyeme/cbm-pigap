@@ -19,6 +19,7 @@ from app.modules.gfw.router import router as gfw_router
 from app.modules.identite.router import router as identite_router
 from app.modules.meteo_marine.router import router as meteo_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.parametrages.router import router as parametrages_router
 from app.modules.pecheurs.router import router as pecheurs_router
 from app.modules.perimetre.router import router as perimetre_router
 from app.modules.predictions.router import router as predictions_router
@@ -65,3 +66,4 @@ api_router.include_router(profils_public_router)
 api_router.include_router(identite_router)
 api_router.include_router(perimetre_router)
 api_router.include_router(sorties_router)
+api_router.include_router(parametrages_router)

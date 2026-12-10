@@ -15,6 +15,10 @@ from app.core.logging import configure_logging
 from app.core.validation_messages import format_validation_errors
 from app.modules.ais_gabon.service import start_ais_background, stop_ais_background
 from app.modules.meteo_marine.service import start_meteo_background, stop_meteo_background
+from app.modules.parametrages.service import (
+    start_parametrages_background,
+    stop_parametrages_background,
+)
 from app.modules.sorties.service import start_sorties_background, stop_sorties_background
 
 configure_logging()
@@ -24,6 +28,7 @@ logger = structlog.get_logger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     logger.info("app_startup", env=settings.app_env)
+    start_parametrages_background()
     start_ais_background()
     start_meteo_background()
     start_sorties_background()
@@ -31,6 +36,7 @@ async def lifespan(_app: FastAPI):
     await stop_sorties_background()
     await stop_meteo_background()
     await stop_ais_background()
+    await stop_parametrages_background()
     logger.info("app_shutdown")
 
 

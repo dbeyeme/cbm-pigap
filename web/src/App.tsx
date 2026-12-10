@@ -86,9 +86,9 @@ import {
 } from './lib/regularite';
 import { canAccessPage, type NavId, type Page } from './nav';
 import ActeursHub from './pages/ActeursHub';
+import AdministrationHub from './pages/AdministrationHub';
 import AlertesPage from './pages/AlertesPage';
 import CommandesPage from './pages/CommandesPage';
-import PerimetrePage from './pages/PerimetrePage';
 import ControlesPage from './pages/ControlesPage';
 import DashboardPage from './pages/DashboardPage';
 import LandingPage from './pages/LandingPage';
@@ -96,7 +96,6 @@ import OrgPortalPage from './pages/OrgPortalPage';
 import ProfilPublicPage from './pages/ProfilPublicPage';
 import PechesHub from './pages/PechesHub';
 import RapportsPage from './pages/RapportsPage';
-import UsersPage from './pages/UsersPage';
 import VerifPage from './pages/VerifPage';
 import ZonesPage from './pages/ZonesPage';
 
@@ -2164,10 +2163,13 @@ export default function App() {
                   {error}
                 </p>
               ) : null}
-              {page !== 'perimetre' ? (
-                <UsersPage token={token} currentUserId={meId} onError={setError} />
-              ) : null}
-              <PerimetrePage token={token} role={meRole} onError={setError} />
+              <AdministrationHub
+                token={token}
+                role={meRole}
+                currentUserId={meId}
+                initial={page === 'perimetre' ? 'perimetre' : 'equipe'}
+                onError={setError}
+              />
             </>
           ) : null}
 
