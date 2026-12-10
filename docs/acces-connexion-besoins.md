@@ -23,10 +23,10 @@
 | Étape | Qui | Détail |
 |-------|-----|--------|
 | 1. Sortir les mots de passe du code | Agent, **fait le 2026-12-08** (section 5) | Les scripts de graine lisent les mots de passe dans des variables (`DEMO_ADMIN_PASSWORD`, `DEMO_AGENT_PASSWORD`, `DEMO_AUTORITE_PASSWORD`, `DEMO_PECHEUR_PASSWORD`) ou les tirent au hasard et les affichent une seule fois ; refus de s'exécuter en production sans valeur fournie ; aide de connexion du portail et de l'application lue depuis la configuration de construction et non plus écrite en dur ; test associé |
-| 2. Choisir les nouveaux mots de passe | Christian | Conservés dans un gestionnaire de mots de passe, jamais dans le dépôt ni la conversation |
-| 3. Réinitialiser en production | Christian | `scripts/remise_mots_de_passe_demo.py` (section 5.2), qui ne touche qu'aux mots de passe |
-| 4. Couper les sessions ouvertes | Christian | Fait par le même script : jetons de renouvellement des 8 comptes révoqués ; les jetons d'accès expirent d'eux-mêmes sous 60 minutes |
-| 5. Contrôle | Christian | Connexion avec les nouveaux identifiants sur `cbmpigap.vercel.app` ; échec avec les anciens |
+| 2. Choisir les nouveaux mots de passe | Agent à la demande de Christian, **fait le 2026-12-11** (section 6) | Conservés dans un gestionnaire de mots de passe, jamais dans le dépôt ni la conversation |
+| 3. Réinitialiser en production | Agent à la demande de Christian, **fait le 2026-12-11** | `scripts/remise_mots_de_passe_demo.py` (section 5.2), qui ne touche qu'aux mots de passe |
+| 4. Couper les sessions ouvertes | **Fait le 2026-12-11** (aucune session ouverte) | Fait par le même script : jetons de renouvellement des 8 comptes révoqués ; les jetons d'accès expirent d'eux-mêmes sous 60 minutes |
+| 5. Contrôle | Recette sans connexion faite le 2026-12-11 ; connexion à l'écran : Christian | Connexion avec les nouveaux identifiants sur `cbmpigap.vercel.app` ; échec avec les anciens |
 | 6. Application Android | Christian, puis agent | Prochaine construction « démonstration » avec les nouveaux identifiants injectés à la construction, ou construction « terrain » sans identifiants |
 
 ## 2. Comptes du portail (nouveaux utilisateurs)
@@ -111,5 +111,25 @@ Le premier passage n'écrit rien : il doit lister les 8 comptes comme « présen
 ### 5.4 Reste à faire
 
 - Commit, puis mise en ligne du serveur et du portail (écran Équipe) : sur votre demande.
-- Étapes 2 à 6 de la section 1.2.
+- Étapes 5 (connexion à l'écran) et 6 de la section 1.2.
 - Nouvelle construction de l'application de démonstration avec les nouveaux mots de passe, ou construction « terrain ».
+
+## 6. Remise en production du 2026-12-11
+
+Faite à la demande de Christian (« crée les mots de passe des nouveaux comptes en prod et recette »).
+
+| Étape | Résultat |
+|-------|----------|
+| Génération | 4 mots de passe aléatoires de 24 caractères, écrits directement dans le trousseau macOS de Christian, jamais affichés : éléments `cbmpigap-demo-admin`, `cbmpigap-demo-agent`, `cbmpigap-demo-autorite`, `cbmpigap-demo-pecheur` (ce dernier sert aux 5 pêcheurs) |
+| Base visée | Service Railway `pigap-db`, base `pigap`, celle du service `cbm-pigap` (vérifié par l'hôte de son `DATABASE_URL`), atteinte par le proxy TCP ; variables injectées par `railway run` dans le seul processus du script |
+| Contrôle seul | 8 comptes présents, 4 variables fournies, rien écrit |
+| Remise (`--appliquer`) | 8 mots de passe remis ; 0 session mobile ouverte à fermer |
+| Recette (`--verifier`, sans connexion au portail) | 8 comptes conformes, 0 session active ; serveur `/health` 200, portail 200 |
+
+Lire un mot de passe : application Trousseau d'accès, rechercher « CBM-PIGAP démonstration », ou dans un terminal :
+
+```
+security find-generic-password -s cbmpigap-demo-admin -w
+```
+
+Les anciens mots de passe, lisibles dans l'historique du dépôt, ne permettent plus de se connecter. La connexion à l'écran avec les nouveaux reste à faire par Christian.

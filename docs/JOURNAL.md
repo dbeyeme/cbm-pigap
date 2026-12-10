@@ -2077,3 +2077,23 @@ Chaque module terminé = une entrée. Langage clair pour le porteur de projet.
 - Commit et mise en ligne du serveur et du portail sur demande ; nouvelle APK de démonstration
 - Changement de mot de passe non imposé à la première connexion
 
+---
+
+## [2026-12-11] Remise des mots de passe de démonstration en production
+
+**Ce qui a été construit :**
+- `scripts/remise_mots_de_passe_demo.py --verifier` : recette sans connexion (empreinte conforme, sessions actives)
+- 4 mots de passe aléatoires générés dans le trousseau macOS de Christian, jamais affichés ; remis sur les 8 comptes de la base de production `pigap`
+
+**Pourquoi (lien avec le cahier des charges / ce document) :**
+- Demande de Christian du 2026-12-11 ; les anciens mots de passe étaient lisibles dans l'historique du dépôt public
+
+**Technologies / principes utilisés :**
+- `railway run --service pigap-db` : variables de la base injectées dans le seul processus du script ; contrôle seul, puis écriture, puis recette
+
+**Tests réalisés :**
+- `test_demo_identifiants.py` : 9 passés ; recette production : 8 comptes conformes ; `/health` 200, portail 200
+
+**Points ouverts / dette technique :**
+- Connexion à l'écran avec les nouveaux mots de passe (Christian) ; nouvelle APK de démonstration
+

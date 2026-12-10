@@ -8,6 +8,7 @@ déjà émis expirent d'eux-mêmes (JWT_EXPIRE_MINUTES).
 Usage, depuis backend/ :
   python scripts/remise_mots_de_passe_demo.py              # contrôle seul, aucune écriture
   python scripts/remise_mots_de_passe_demo.py --appliquer  # écrit les nouveaux mots de passe
+  python scripts/remise_mots_de_passe_demo.py --verifier   # recette sans connexion
 
 Les mots de passe sont lus dans DEMO_ADMIN_PASSWORD, DEMO_AGENT_PASSWORD,
 DEMO_AUTORITE_PASSWORD et DEMO_PECHEUR_PASSWORD (voir scripts/demo_identifiants.py) ;
@@ -25,11 +26,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.db.models import JetonRenouvellement, Utilisateur
 from scripts.demo_identifiants import VARIABLES, mot_de_passe_demo
 from scripts.seed_production_demo import DEMO_PECHEURS, STAFF
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -83,6 +84,46 @@ async def remettre_mots_de_passe(session: AsyncSession, *, appliquer: bool) -> l
     return resultats
 
 
+@dataclass
+class Verification:
+    email: str
+    trouve: bool
+    conforme: bool = False
+    sessions_actives: int = 0
+
+
+async def verifier_mots_de_passe(session: AsyncSession) -> list[Verification]:
+    """Recette sans connexion : l'empreinte enregistrée correspond-elle au mot de passe fourni ?"""
+    attendus = {profil: mot_de_passe_demo(profil) for _e, profil in comptes_demo()}
+    resultats: list[Verification] = []
+    for email, profil in comptes_demo():
+        user = (
+            await session.execute(select(Utilisateur).where(Utilisateur.email == email))
+        ).scalar_one_or_none()
+        if user is None:
+            resultats.append(Verification(email, trouve=False))
+            continue
+        actives = (
+            await session.execute(
+                select(func.count())
+                .select_from(JetonRenouvellement)
+                .where(
+                    JetonRenouvellement.utilisateur_id == user.id,
+                    JetonRenouvellement.revoque_a.is_(None),
+                )
+            )
+        ).scalar_one()
+        resultats.append(
+            Verification(
+                email,
+                trouve=True,
+                conforme=verify_password(attendus[profil], user.mot_de_passe_hash),
+                sessions_actives=actives,
+            )
+        )
+    return resultats
+
+
 async def main() -> None:
     from app.db.session import AsyncSessionLocal
 
@@ -91,6 +132,19 @@ async def main() -> None:
     for profil, variable in VARIABLES.items():
         etat = "fournie" if os.environ.get(variable, "").strip() else "absente"
         print(f"  {variable} : {etat} ({profil})")
+    if "--verifier" in sys.argv:
+        async with AsyncSessionLocal() as session:
+            verifications = await verifier_mots_de_passe(session)
+        print("Recette :")
+        for v in verifications:
+            if not v.trouve:
+                print(f"  {v.email} : introuvable")
+            else:
+                etat = "conforme" if v.conforme else "NON CONFORME"
+                print(f"  {v.email} : {etat}, {v.sessions_actives} session(s) mobile(s) active(s)")
+        ok = all(v.trouve and v.conforme for v in verifications)
+        print("Recette réussie." if ok else "Recette en échec.")
+        sys.exit(0 if ok else 1)
     async with AsyncSessionLocal() as session:
         resultats = await remettre_mots_de_passe(session, appliquer=appliquer)
     print("Comptes :")

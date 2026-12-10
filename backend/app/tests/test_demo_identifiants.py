@@ -11,7 +11,11 @@ from pathlib import Path
 import pytest
 from scripts import demo_identifiants
 from scripts.demo_identifiants import IdentifiantManquant, mot_de_passe_demo
-from scripts.remise_mots_de_passe_demo import comptes_demo, remettre_mots_de_passe
+from scripts.remise_mots_de_passe_demo import (
+    comptes_demo,
+    remettre_mots_de_passe,
+    verifier_mots_de_passe,
+)
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -132,6 +136,16 @@ async def test_remise_controle_puis_application(engine, monkeypatch):
         assert not verify_password("ancienne-valeur", admin.mot_de_passe_hash)
         jeton = await session.get(JetonRenouvellement, jeton_id)
         assert jeton.revoque_a is not None
+
+    # Recette sans connexion : empreinte conforme au mot de passe fourni.
+    async with factory() as session:
+        verifs = {v.email: v for v in await verifier_mots_de_passe(session)}
+    assert verifs[email_admin].conforme
+    assert verifs[email_admin].sessions_actives == 0
+    monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "autre-valeur-1")
+    async with factory() as session:
+        verifs = {v.email: v for v in await verifier_mots_de_passe(session)}
+    assert not verifs[email_admin].conforme
 
 
 async def test_remise_production_sans_variable_n_ecrit_rien(engine, monkeypatch):
