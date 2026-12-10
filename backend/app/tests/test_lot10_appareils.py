@@ -829,7 +829,7 @@ def test_l10_e_parametrage_du_depot_et_statut_des_regles() -> None:
     regles = contenu["regles"]
     assert regles["R1"]["statut"].startswith("Décidée")
     for numero in ("R2", "R3", "R4", "R5", "R6"):
-        assert regles[numero]["statut"] == "Proposé", numero
+        assert regles[numero]["statut"].startswith("Valid"), numero
         assert regles[numero]["valideurs"], numero
         assert regles[numero]["enonce"], numero
 

@@ -355,7 +355,7 @@ async def test_l6_dashboard_prefere_prix_declare(
 
 def test_l6_parametrage_et_migration() -> None:
     contenu = charger_regles("prix_marche")
-    assert contenu["statut"] == "Proposé"
+    assert contenu["statut"].startswith("Valid")
     assert contenu["saisie"]["prix_facultatif"] is True
     assert contenu["saisie"]["prix_max_fcfa_kg"] == 10_000_000
     assert contenu["diffusion"]["anonymat_min_declarations"] == 5

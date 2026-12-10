@@ -1,8 +1,8 @@
 {
   "version": "2026-11-24",
-  "statut": "Proposé",
+  "statut": "Validé le 2026-12-11",
   "valideurs": ["Christian"],
-  "note": "Traitement des alertes (lot 9) : états successifs, transitions permises, commentaire obligatoire, descriptions lisibles. Modifier ce fichier change le comportement sans toucher au code.",
+  "note": "Traitement des alertes (lot 9) : états successifs, transitions permises, commentaire obligatoire, descriptions lisibles. États confirmés par le porteur le 2026-12-11. Modifiable depuis le portail (Paramétrages), avec motif et historique.",
   "traitement": {
     "etat_initial": "a_traiter",
     "etats": [

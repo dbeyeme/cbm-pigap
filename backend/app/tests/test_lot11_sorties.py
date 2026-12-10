@@ -214,7 +214,7 @@ async def test_retard_alerte_unique(client: AsyncClient, admin_headers, engine, 
     d = alertes[0].declencheur
     assert d["regle"] == "sortie_non_rentree"
     assert d["position"]["coordinates"] == list(POSTE)
-    assert d["parametrage"]["statut"] == "Proposé"
+    assert d["parametrage"]["statut"].startswith("Valid")
     assert alertes[0].niveau_gravite.value == "critique"
     lu = await client.get(f"{SORTIES}/{s['id']}", headers=headers)
     assert lu.json()["alerte_emise"] is True
@@ -285,7 +285,7 @@ async def test_lieu_de_peche_depuis_la_sortie(
     assert body["disponible"] is True
     assert body["position"]["coordinates"] == list(POSTE)
     assert body["duree_minutes"] >= 120
-    assert body["regle"]["statut"] == "Proposé"
+    assert body["regle"]["statut"].startswith("Valid")
     assert datetime.fromisoformat(body["debut"]) == depart.replace(microsecond=depart.microsecond)
 
     # Un autre pêcheur n'obtient rien sur ce bateau

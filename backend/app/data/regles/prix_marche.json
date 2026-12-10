@@ -1,8 +1,8 @@
 {
   "version": "2026-11-26",
-  "statut": "Proposé",
+  "statut": "Validé le 2026-12-11",
   "valideurs": ["Christian", "DGPA"],
-  "note": "Prix de vente, courbes, carnet des déclarations et estimation de valeur (lot 6). Le prix à la déclaration est facultatif, comme les tarifs du profil (décision du 2026-11-24). La formule de rentabilité et la liste des charges d'une sortie restent à valider : elles ne sont pas calculées. Modifier ce fichier change le comportement sans toucher au code.",
+  "note": "Prix de vente, courbes, carnet des déclarations et estimation de valeur (lot 6). Le prix à la déclaration est facultatif, comme les tarifs du profil (décision du 2026-11-24). Règles validées par le porteur le 2026-12-11 : la valeur d'une déclaration est estimée ; les charges d'une sortie et le seuil de rentabilité ne sont pas calculés, faute de formule définie. Modifiable depuis le portail (Paramétrages), avec motif et historique.",
   "saisie": {
     "prix_facultatif": true,
     "prix_max_fcfa_kg": 10000000,
@@ -26,22 +26,22 @@
   "regles": {
     "prix_declaration": {
       "enonce": "Le prix de vente au kilo peut être saisi à la déclaration de capture ; il n'est pas exigé.",
-      "statut": "Proposé",
+      "statut": "Validée le 2026-12-11",
       "valideurs": ["Christian"]
     },
     "diffusion_anonyme": {
       "enonce": "Les courbes de prix agrègent les déclarations par espèce et par période ; une moyenne n'est montrée que si les seuils d'anonymat sont atteints. Sinon, seul le prix moyen de référence 2024 est rappelé.",
-      "statut": "Proposé",
+      "statut": "Validée le 2026-12-11",
       "valideurs": ["Christian", "DGPA"]
     },
     "carnet_declarations": {
       "enonce": "Le carnet regroupe les captures déclarées par embarcation et par jour civil. Ce n'est pas un carnet de sortie avec départ et retour (reportés, lot 3).",
-      "statut": "Proposé",
+      "statut": "Validée le 2026-12-11",
       "valideurs": ["Christian"]
     },
     "valeur_estimee": {
-      "enonce": "La valeur d'une déclaration est le prix saisi multiplié par la quantité ; à défaut, le prix moyen de référence 2024. Les charges et le seuil de rentabilité ne sont pas calculés tant que la formule n'est pas validée.",
-      "statut": "Proposé",
+      "enonce": "La valeur d'une déclaration est le prix saisi multiplié par la quantité ; à défaut, le prix moyen de référence 2024. Les charges et le seuil de rentabilité ne sont pas calculés tant qu'aucune formule n'est définie.",
+      "statut": "Validée le 2026-12-11",
       "valideurs": ["Christian", "expert halieutique"]
     }
   }
