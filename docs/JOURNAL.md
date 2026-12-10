@@ -2097,3 +2097,50 @@ Chaque module terminé = une entrée. Langage clair pour le porteur de projet.
 **Points ouverts / dette technique :**
 - Connexion à l'écran avec les nouveaux mots de passe (Christian) ; nouvelle APK de démonstration
 
+---
+
+## [2026-11-27] Mise en ligne : migration du fichier railway.toml (entrée ajoutée le 2026-12-11)
+
+**Ce qui a été construit :**
+- `backend/railway.toml` retiré : les réglages du service (construction par Dockerfile, contrôle `/health`, délai de 120 s, redémarrage sur échec, 5 essais) sont portés par le service lui-même
+- `backend/README.md`, section « Mise en ligne (Railway) »
+
+**Pourquoi :** l'ancien format de fichier cessait d'être lu au 1er décembre ; le projet d'hébergement contient d'autres services, étrangers à ce dépôt, qu'une configuration déclarative du projet entier aurait touchés.
+
+**Tests réalisés :** quatrième déploiement d'essai réussi (construction, contrôle de santé, migrations) ; `/health` en 200.
+
+**Points ouverts / dette technique :** aucun.
+
+---
+
+## [2026-12-11] Règles validées et modifiables, états des alertes éditables, signature de l'application, dettes
+
+**Ce qui a été construit :**
+- Paramétrages modifiables depuis le portail (ADR-017) : table `parametrage_versions` (migration `c1d2e3f4a712`), module `parametrages` (`GET /parametrages`, `GET/PUT /parametrages/{nom}`, `POST /parametrages/{nom}/retablissement`), chargeur des règles qui applique la version modifiée avant le fichier, relecture chaque minute
+- Portail : Administration en onglets (Équipe, Périmètre, Paramétrages) ; écran des paramétrages avec valeurs, historique, rétablissement et motif obligatoire ; éditeur des états de traitement des alertes
+- Règles validées le 2026-12-11 dans les fichiers : `sorties`, `zones_favorables`, `appareils`, `prix_marche`, `carte_suivi`, `profil_acteur`, `alertes_traitement` ; ADR-012, ADR-013 et ADR-016 acceptés
+- Signature de diffusion Android (ADR-018) : clé propre au projet hors du dépôt, greffon `mobile/plugins/signature-diffusion.js`, échec fermé sans clé
+- Dettes : pagination de la liste des pêcheurs (`limit`, `offset`, en-tête `X-Total-Count`, bouton « Afficher les suivants ») ; scénario de bout en bout du cahier §9 ; erreurs de style hors de `app/` ; tests d'interface Playwright dans l'intégration continue
+- Onglets du portail : chaque onglet est annoncé par son libellé même quand l'écran étroit n'affiche que l'icône (un onglet à compteur s'annonçait « 1 »)
+
+**Pourquoi (lien avec le cahier des charges / ce document) :**
+- Demande de Christian du 2026-12-11 : « options validées et modifiables à l'avenir », « états confirmés et éditables avec options à l'avenir », « fixe la signature », « traite les dettes »
+- Aucune règle métier dans le code : la valeur d'origine reste dans le dépôt, les ajustements sont tracés
+
+**Technologies / principes utilisés :**
+- Essai du contenu par les lecteurs du service avant tout enregistrement (variable de contexte), structure figée, versions jamais effacées, journal d'accès
+- Lecture admin et autorité, écriture admin seule, côté serveur
+- Clé RSA 4096 en PKCS12, mot de passe tiré au hasard et jamais affiché
+
+**Tests réalisés :**
+- `test_parametrages.py` (5), `test_pecheurs_pagination.py` (3), `test_scenario_bout_en_bout.py` (1) ; suite complète : 348 passés
+- Portail : `tsc` ; Playwright : 15 passés, 6 ignorés (réservés à une autre largeur), dont l'écran des paramétrages à 375, 768 et 1280 px
+- APK d'essai signée avec la nouvelle clé (empreinte vérifiée par `apksigner`) ; construction de diffusion refusée sans clé
+
+**Points ouverts / dette technique :**
+- Nouvelle APK signée à construire et publier (sur demande) ; téléphones en 0.3.1 à désinstaller puis réinstaller, après synchronisation des envois ; pêcheurs réels rattachés à faire libérer par un agent
+- Sauvegarder la clé et son mot de passe dans le coffre de la société (Christian)
+- Listes de choix des pêcheurs (captures, redevances, abonnements, rapports) encore limitées aux 200 premiers
+- Restent « Proposé » : heures d'activité par zone, connexion prolongée, source satellitaire ; formule de rentabilité à définir
+- Sur écran étroit, les onglets n'affichent que leur icône (libellé lu par les aides à la lecture seulement)
+

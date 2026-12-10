@@ -27,3 +27,9 @@ Une leçon par erreur significative : ce qui s'est passé, la cause racine, la r
 - **Cause racine :** le cache de transformation de Metro, partagé entre projets, a resservi le code compilé avec l'ancienne valeur des variables `EXPO_PUBLIC_*` ; ni la régénération d'`android/`, ni la garde https, ni l'export de contrôle ne l'ont signalé.
 - **Règle :** construire toute APK de diffusion avec un cache neuf (`TMPDIR="$(mktemp -d)"`) et lire l'adresse inscrite dans l'APK avant de la déclarer conforme (`mobile/README.md`).
 
+## 2026-12-11 : un fichier d'environnement chargé par le shell a affiché une clé
+
+- **Constat :** pour lancer un serveur d'essai, le fichier `.env` a été chargé par `. .env` ; une ligne mal formée (nom de variable avec des tirets) a fait afficher par le shell son contenu, une clé d'accès, dans la sortie de la commande.
+- **Cause racine :** un `.env` n'est pas un script shell ; le charger ainsi l'exécute, et toute ligne invalide est recopiée dans le message d'erreur.
+- **Règles :** ne jamais charger un `.env` par le shell ; laisser l'application le lire, ou extraire la seule variable utile sans l'afficher. Une clé affichée est à renouveler.
+
