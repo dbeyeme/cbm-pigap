@@ -77,6 +77,7 @@ Légende : ⬜ todo · 🔄 en cours · ✅ done · ⛔ bloqué
 - Règles « Proposé » restantes (prix obligatoire, rentabilité, seuils AIS, espèces profil) à valider
 - Comptes de démonstration en ligne : mots de passe sortis du code le 2026-12-08 et changés en production le 2026-12-11 (trousseau macOS de Christian, `docs/acces-connexion-besoins.md` section 6) ; connexion à l'écran à faire par Christian · imagerie satellitaire sans clé, accès Skylight et station AIS : décisions du porteur
 - Décidé le 2026-12-08 : comptes autorité et chercheur créés par l'administrateur (présent en code, non mis en ligne)
+- 2026-12-11 : PR 3 fusionnée ; mise en ligne du serveur bloquée par la fin de la période d'essai Railway (offre à choisir), portail suspendu en attendant ; APK de démonstration 0.3.2 publiée en version GitHub publique (mots de passe agent et pêcheur lisibles dans l'APK, décision de Christian)
 - Global Fishing Watch (ADR-011) : activation locale et production via `GFW_ENABLED` / `GFW_API_TOKEN` (env seulement) ; accord éditeur reste à la charge du porteur
 - ADR-013 (base de test dédiée) : Proposé, à valider
 - ~~Lot 8~~ : ADR-015 accepté (admin seul ; désactivation masque l'historique)

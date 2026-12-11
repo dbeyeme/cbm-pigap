@@ -2097,3 +2097,24 @@ Chaque module terminé = une entrée. Langage clair pour le porteur de projet.
 **Points ouverts / dette technique :**
 - Connexion à l'écran avec les nouveaux mots de passe (Christian) ; nouvelle APK de démonstration
 
+---
+
+## [2026-12-11] Fusion de la PR 3, mise en ligne bloquée, APK de démonstration 0.3.2
+
+**Ce qui a été construit :**
+- PR 3 fusionnée dans `main` (`c10b36a`) après CI verte
+- APK de démonstration 0.3.2 (versionCode 8) avec les nouveaux mots de passe agent et pêcheur, lus dans le trousseau
+
+**Pourquoi (lien avec le cahier des charges / ce document) :**
+- Demande de Christian : fusion, mise en ligne du serveur et du portail, APK aux nouveaux mots de passe
+
+**Technologies / principes utilisés :**
+- Copie de `main` dans un dossier de travail à part pour la mise en ligne ; cache Metro neuf pour l'APK ; contrôle du paquet sans afficher les mots de passe
+
+**Tests réalisés :**
+- CI de la PR verte ; paquet de l'APK : adresses de production, aucune adresse d'essai, aucun ancien mot de passe
+
+**Points ouverts / dette technique :**
+- Railway : période d'essai expirée, aucune mise en ligne possible avant le choix d'une offre (Christian) ; portail à mettre en ligne juste après le serveur
+- APK publiée en version GitHub publique `v0.3.2-mobile` sur décision de Christian : les mots de passe agent et pêcheur y sont lisibles ; pour les protéger, une construction « terrain » ou une remise en main propre
+
