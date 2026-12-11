@@ -245,7 +245,9 @@ async def test_l6_courbe_globale_ponderee(client: AsyncClient, agent_headers: di
 async def test_l6_carnet_roles_rendement_sans_charges(
     client: AsyncClient, agent_headers: dict, engine
 ) -> None:
-    t0 = instant_isole()
+    # Heure fixée le matin : les deux captures (à 2 h d'écart) restent sur le même jour,
+    # quel que soit l'instant tiré (le test échouait quand il tombait après 22 h).
+    t0 = instant_isole().replace(hour=8, minute=0)
     p = await creer_pecheur(client, agent_headers, tag="L6C")
     e = await creer_embarcation(client, agent_headers, p["id"], tag="L6C")
     await inserer_capture(
