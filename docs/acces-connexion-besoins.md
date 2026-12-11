@@ -144,3 +144,32 @@ Les anciens mots de passe, lisibles dans l'historique du dépôt, ne permettent 
 | APK de démonstration 0.3.2 (versionCode 8) | Construite sur la branche `chore/apk-0.3.2-demo` (numéro de version seul modifié) : `mobile/dist/CBM-PIGAP-0.3.2-demonstration.apk`, hors git ; mots de passe agent et pêcheur lus dans le trousseau à la construction |
 | Contrôle du paquet | Adresse du serveur de production et du portail `cbmpigap.vercel.app` ; aucune adresse d'essai ; aucun ancien mot de passe ; mots de passe agent et pêcheur présents, administrateur et autorité absents |
 | Diffusion de l'APK | Version GitHub publique `v0.3.2-mobile`, décision de Christian du 2026-12-11 en connaissance de cause : les mots de passe agent et pêcheur sont lisibles par quiconque télécharge l'APK. Même clé de signature que la 0.3.1 (remplacement sans désinstallation) ; SHA-256 `a4ac9ab8750fcde42f533c7848f3f802b657a06d858c435dcc9b03ab313948be` |
+
+## 8. Recette en ligne et options Railway (2026-12-11)
+
+### 8.1 Portail de recette
+
+Aperçu Vercel du portail construit depuis `main` (`c10b36a`) : `https://cbmpigap-r7ma01io1-byd-digital1.vercel.app`. Il parle au serveur de production (origine admise par `CORS_ORIGIN_REGEX`, préflight de connexion vérifié). Accès réservé aux membres de l'équipe Vercel byd-digital1 (connexion Vercel demandée). Limite : le serveur en ligne date du 2026-12-08 ; l'écran Équipe y propose autorité et chercheur, mais leur création est refusée tant que le serveur n'est pas remis en ligne.
+
+### 8.2 Comptes de connexion
+
+| Rôle | Courriel | Élément du trousseau |
+|------|----------|----------------------|
+| Administrateur | `admin@example.com` | `cbmpigap-demo-admin` |
+| Agent de contrôle | `agent@example.com` | `cbmpigap-demo-agent` |
+| Autorité | `autorite@example.com` | `cbmpigap-demo-autorite` |
+| Pêcheurs (application mobile) | `pecheur1@example.com`, `pecheur2@`, `pecheur4@`, `pecheur5@`, `pecheur6@example.com` | `cbmpigap-demo-pecheur` |
+
+Copier un mot de passe dans le presse-papiers sans l'afficher : `security find-generic-password -s cbmpigap-demo-admin -w | pbcopy`.
+
+### 8.3 Options pour remettre le serveur en ligne
+
+Source : page de tarification et documentation Railway, lues le 2026-12-11 (`railway.com/pricing`, `docs.railway.com/reference/pricing/plans`).
+
+| Option | Fait | Coût | Avis |
+|--------|------|------|------|
+| Offre Hobby | Abonnement de 5 $ par mois, 5 $ d'usage inclus ; débloque les mises en ligne | Argent réel, décision de Christian | **Recommandée** : rien à migrer |
+| Offre Free | Possible après l'essai, mais 1 projet au plus (l'espace en compte 6), 3 services, veille après quelques minutes sans trafic, base gérée incertaine | 0 $ | Écartée : supprimerait les autres projets |
+| Autre hébergeur | Nouveau compte, nouvelle base, migration des données (22 Mo), variables, adresse du serveur dans le portail et l'APK | Variable | Disproportionnée pour débloquer une mise en ligne |
+
+Risque : d'après la même page, à la fin de l'essai les déploiements en cours sont arrêtés, et les volumes sont conservés 30 jours après l'expiration. Le serveur répondait encore le 2026-12-11 (`/health` 200). Base de production : 22 Mo.
